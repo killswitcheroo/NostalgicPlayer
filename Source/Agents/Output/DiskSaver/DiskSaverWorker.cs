@@ -1,4 +1,4 @@
-﻿/******************************************************************************/
+/******************************************************************************/
 /* This source, or parts thereof, may be used in any software as long the     */
 /* license of NostalgicPlayer is keep. See the LICENSE file for more          */
 /* information.                                                               */
@@ -193,7 +193,14 @@ namespace Polycode.NostalgicPlayer.Agent.Output.DiskSaver
 			settings = null;
 			stream = null;
 
-			converterInUse = null;
+			try
+			{
+				CloseOutputFile();
+			}
+			finally
+			{
+				converterInUse = null;
+			}
 		}
 
 
@@ -228,18 +235,7 @@ namespace Polycode.NostalgicPlayer.Agent.Output.DiskSaver
 				else
 					outputAgentInUse.Stop();
 
-				// Cleanup the saver
-				if (converterInUse != null)
-				{
-					if (fileStream != null)
-						converterInUse.SaveTail(fileStream);
-
-					converterInUse.CleanupSaver();
-				}
-
-				// Close the file again
-				fileStream?.Dispose();
-				fileStream = null;
+				CloseOutputFile();
 			}
 		}
 
@@ -286,13 +282,10 @@ namespace Polycode.NostalgicPlayer.Agent.Output.DiskSaver
 			lock (streamLock)
 			{
 				// Close old file
-				if (fileStream != null)
-				{
-					converterInUse.SaveTail(fileStream);
-					fileStream.Dispose();
-				}
+				CloseOutputFile();
 
 				stream?.Dispose();
+				stream = null;
 
 				// Build file name and check if it already exists
 				if (ArchivePath.IsArchivePath(fileName))
@@ -337,18 +330,39 @@ namespace Polycode.NostalgicPlayer.Agent.Output.DiskSaver
 					formatInfo = new SaveSampleFormatInfo(OutputInfo.BytesPerSample * 8, outputChannels, (uint)saverStream.OutputInfo.Frequency, 0, 0, title, author);
 				}
 
+				// Initialize the saver and publish the stream only once the header is written
+				Stream newFile = null;
+				try
+				{
+					if (!converterInUse.InitSaver(formatInfo, out errorMessage))
+						return AgentResult.Error;
+
+					newFile = new FileStream(fileName, FileMode.Create);
+					converterInUse.SaveHeader(newFile);
+					fileStream = newFile;
+				}
+				catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+				{
+					errorMessage = ex.Message;
+					return AgentResult.Error;
+				}
+				finally
+				{
+					if (fileStream == null)
+					{
+						try
+						{
+							converterInUse.CleanupSaver();
+						}
+						finally
+						{
+							newFile?.Dispose();
+						}
+					}
+				}
+
 				stream = soundStream;
 				sampleDelay = false;
-
-				// Initialize the saver
-				if (!converterInUse.InitSaver(formatInfo, out errorMessage))
-					return AgentResult.Error;
-
-				// Open file to store the sound
-				fileStream = new FileStream(fileName, FileMode.Create);
-
-				// Write the header
-				converterInUse.SaveHeader(fileStream);
 			}
 
 			return AgentResult.Ok;
@@ -374,7 +388,7 @@ namespace Polycode.NostalgicPlayer.Agent.Output.DiskSaver
 		/********************************************************************/
 		public void SaveSampleBuffer(byte[] buffer, int lengthInFrames, int bitsPerSample)
 		{
-			if (lengthInFrames > 0)
+			if ((fileStream != null) && (lengthInFrames > 0))
 			{
 				int channels = settings.OutputType == DiskSaverSettings.OutType.Stereo ? 2 : 1;
 				int numberOfSamples = lengthInFrames * channels;
@@ -410,6 +424,34 @@ namespace Polycode.NostalgicPlayer.Agent.Output.DiskSaver
 		}
 
 		#region Private methods
+
+		/********************************************************************/
+		/// <summary>
+		/// Finalize the current export and release its file and encoder
+		/// </summary>
+		/********************************************************************/
+		private void CloseOutputFile()
+		{
+			Stream previousFile = fileStream;
+			if (previousFile == null)
+				return;
+
+			fileStream = null;
+
+			using (previousFile)
+			{
+				try
+				{
+					converterInUse.SaveTail(previousFile);
+				}
+				finally
+				{
+					converterInUse.CleanupSaver();
+				}
+			}
+		}
+
+
 		/********************************************************************/
 		/// <summary>
 		/// Background thread the save the sound to disk

@@ -1,4 +1,4 @@
-﻿/******************************************************************************/
+/******************************************************************************/
 /* This source, or parts thereof, may be used in any software as long the     */
 /* license of NostalgicPlayer is keep. See the LICENSE file for more          */
 /* information.                                                               */
@@ -13,7 +13,7 @@ namespace Polycode.NostalgicPlayer.Controls.Theme.Dark.Controls
 	/// </summary>
 	internal class DarkBoxColors : IBoxColors
 	{
-		private static readonly Color backgroundColor = Color.FromArgb(43, 43, 43);
+		private static readonly Color backgroundColor = Color.FromArgb(32, 38, 42);
 		private static readonly Color borderColor = Color.FromArgb(63, 63, 63);
 
 		/********************************************************************/

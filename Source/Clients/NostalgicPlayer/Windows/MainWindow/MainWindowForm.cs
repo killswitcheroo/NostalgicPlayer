@@ -1,4 +1,4 @@
-﻿/******************************************************************************/
+/******************************************************************************/
 /* This source, or parts thereof, may be used in any software as long the     */
 /* license of NostalgicPlayer is keep. See the LICENSE file for more          */
 /* information.                                                               */
@@ -760,6 +760,15 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 				else
 				{
 					agentSettingsWindow = formCreatorService.GetFormInstance<AgentSettingsWindowForm>(agentInfo);
+					if (!agentSettingsWindow.HasSettingsControl)
+					{
+						agentSettingsWindow.Dispose();
+
+						ShowSimpleErrorMessage(string.Format(Resources.IDS_ERR_AGENT_SETTINGS_UNAVAILABLE, agentInfo.TypeName));
+
+						return;
+					}
+
 					agentSettingsWindow.Disposed += (o, args) => { openAgentSettings.Remove(agentInfo.TypeId); };
 					agentSettingsWindow.Show();
 
@@ -1518,7 +1527,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 				moduleHandler.FreeAllModules();
 
 				// Dispose SMTC
-				systemMediaTransportControlsService.Dispose();
+				systemMediaTransportControlsService?.Dispose();
 				systemMediaTransportControlsService = null;
 
 				// Close all windows
@@ -3140,7 +3149,12 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 		private void SetTheme(IThemeManager themeManager, ThemeSettings themeSettings, IThemeFileService themeFileService)
 		{
 			// Load all imported themes
-			foreach (string fileName in Directory.EnumerateFiles(pathSettings.ExportThemePath, "*.nptm"))
+			string themePath = pathSettings.ExportThemePath;
+			IEnumerable<string> themeFiles = Directory.Exists(themePath)
+				? Directory.EnumerateFiles(themePath, "*.nptm")
+				: Array.Empty<string>();
+
+			foreach (string fileName in themeFiles)
 			{
 				try
 				{
@@ -5179,17 +5193,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 		/********************************************************************/
 		private string FindFileNameFromShortcut(string fileName)
 		{
-			string pathOnly = Path.GetDirectoryName(fileName);
-			string fileNameOnly = Path.GetFileName(fileName);
-
-			Shell32.Shell shell = new Shell32.Shell();
-			Shell32.Folder folder = shell.NameSpace(pathOnly);
-			Shell32.FolderItem folderItem = folder.ParseName(fileNameOnly);
-
-			if ((folderItem == null) || !folderItem.IsLink)
-				return fileName;
-
-			return ((Shell32.ShellLinkObject)folderItem.GetLink).Path;
+			return WindowsShellHelper.ResolveShortcut(fileName);
 		}
 
 

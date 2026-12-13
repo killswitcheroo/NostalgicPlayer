@@ -1,4 +1,4 @@
-﻿/******************************************************************************/
+/******************************************************************************/
 /* This source, or parts thereof, may be used in any software as long the     */
 /* license of NostalgicPlayer is keep. See the LICENSE file for more          */
 /* information.                                                               */
@@ -13,8 +13,8 @@ namespace Polycode.NostalgicPlayer.Controls.Theme.Dark.Controls
 	/// </summary>
 	internal class DarkModuleListColors : IModuleListColors
 	{
-		private static readonly Color backgroundColor = Color.FromArgb(30, 30, 30);
-		private static readonly Color dropLineColor = Color.FromArgb(61, 139, 253);
+		private static readonly Color backgroundColor = Color.FromArgb(15, 20, 23);
+		private static readonly Color dropLineColor = Color.FromArgb(143, 226, 173);
 
 		private static readonly Color normalSubSongColor = Color.FromArgb(255, 110, 170);
 		private static readonly Color selectedSubSongColor = Color.FromArgb(255, 140, 190);

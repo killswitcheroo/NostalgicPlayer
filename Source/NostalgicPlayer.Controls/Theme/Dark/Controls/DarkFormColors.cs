@@ -35,7 +35,7 @@ namespace Polycode.NostalgicPlayer.Controls.Theme.Dark.Controls
 		private static readonly Color captionButtonPressStartColor = Color.FromArgb(82, 82, 82);
 		private static readonly Color captionButtonPressStopColor = Color.FromArgb(75, 75, 75);
 
-		private static readonly Color formBackgroundColor = Color.FromArgb(32, 32, 32);
+		private static readonly Color formBackgroundColor = Color.FromArgb(21, 25, 28);
 
 		/********************************************************************/
 		/// <summary>

@@ -1,4 +1,4 @@
-﻿/******************************************************************************/
+/******************************************************************************/
 /* This source, or parts thereof, may be used in any software as long the     */
 /* license of NostalgicPlayer is keep. See the LICENSE file for more          */
 /* information.                                                               */
@@ -43,7 +43,8 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer
 			}
 			catch (Exception ex)
 			{
-				MessageBox.Show(string.Format(Resources.IDS_ERR_EXCEPTION, ex.Message), Resources.IDS_MAIN_TITLE, MessageBoxButtons.OK, MessageBoxIcon.Error);
+				Console.Error.WriteLine(ex);
+				MessageBox.Show(string.Format(Resources.IDS_ERR_EXCEPTION, ex.GetBaseException().Message), Resources.IDS_MAIN_TITLE, MessageBoxButtons.OK, MessageBoxIcon.Error);
 				Application.Exit();
 			}
 		}

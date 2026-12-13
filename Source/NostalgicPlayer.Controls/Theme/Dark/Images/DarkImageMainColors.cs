@@ -1,4 +1,4 @@
-﻿/******************************************************************************/
+/******************************************************************************/
 /* This source, or parts thereof, may be used in any software as long the     */
 /* license of NostalgicPlayer is keep. See the LICENSE file for more          */
 /* information.                                                               */
@@ -23,14 +23,14 @@ namespace Polycode.NostalgicPlayer.Controls.Theme.Dark.Images
 		private static readonly Color moveDownColor = Color.FromArgb(150, 185, 230);
 		private static readonly Color listColor = Color.FromArgb(150, 185, 230);
 		private static readonly Color diskColor = Color.FromArgb(150, 185, 230);
-		private static readonly Color previousModuleColor = Color.FromArgb(90, 160, 255);
-		private static readonly Color nextModuleColor = Color.FromArgb(90, 160, 255);
-		private static readonly Color previousSongColor = Color.FromArgb(90, 160, 255);
-		private static readonly Color nextSongColor = Color.FromArgb(90, 160, 255);
-		private static readonly Color fastRewindColor = Color.FromArgb(90, 160, 255);
-		private static readonly Color fastForwardColor = Color.FromArgb(90, 160, 255);
-		private static readonly Color playColor = Color.FromArgb(90, 160, 255);
-		private static readonly Color ejectColor = Color.FromArgb(90, 160, 255);
+		private static readonly Color previousModuleColor = Color.FromArgb(143, 226, 173);
+		private static readonly Color nextModuleColor = Color.FromArgb(143, 226, 173);
+		private static readonly Color previousSongColor = Color.FromArgb(143, 226, 173);
+		private static readonly Color nextSongColor = Color.FromArgb(143, 226, 173);
+		private static readonly Color fastRewindColor = Color.FromArgb(143, 226, 173);
+		private static readonly Color fastForwardColor = Color.FromArgb(143, 226, 173);
+		private static readonly Color playColor = Color.FromArgb(143, 226, 173);
+		private static readonly Color ejectColor = Color.FromArgb(143, 226, 173);
 		private static readonly Color pauseColor = Color.FromArgb(255, 138, 101);
 		private static readonly Color loopColor = Color.FromArgb(208, 208, 208);
 		private static readonly Color favoritesColor = Color.FromArgb(208, 208, 208);

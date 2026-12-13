@@ -1,11 +1,11 @@
-﻿/******************************************************************************/
+/******************************************************************************/
 /* This source, or parts thereof, may be used in any software as long the     */
 /* license of NostalgicPlayer is keep. See the LICENSE file for more          */
 /* information.                                                               */
 /******************************************************************************/
 using System;
 using Polycode.NostalgicPlayer.Client.GuiPlayer.Services;
-using Polycode.NostalgicPlayer.Controls.Theme.Standard;
+using Polycode.NostalgicPlayer.Controls.Theme.Dark;
 using Polycode.NostalgicPlayer.Kit.Utility.Interfaces;
 
 namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Containers.Settings
@@ -41,7 +41,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Containers.Settings
 				if (Guid.TryParse(settings.GetStringEntry("Theme", "ActiveTheme"), out Guid g))
 					return g;
 
-				return new StandardTheme().Id;
+				return new DarkTheme().Id;
 			}
 
 			set => settings.SetStringEntry("Theme", "ActiveTheme", value.ToString("D"));

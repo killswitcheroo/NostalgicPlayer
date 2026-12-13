@@ -17,8 +17,8 @@ namespace Polycode.NostalgicPlayer.Controls.Theme.Dark.Controls
 
 		private static readonly Color normalTrackBorderColor = Color.FromArgb(80, 80, 80);
 		private static readonly Color normalTrackBackgroundColor = Color.FromArgb(30, 30, 30);
-		private static readonly Color normalTrackFillStartColor = Color.FromArgb(90, 160, 255);
-		private static readonly Color normalTrackFillStopColor = Color.FromArgb(45, 110, 210);
+		private static readonly Color normalTrackFillStartColor = Color.FromArgb(143, 226, 173);
+		private static readonly Color normalTrackFillStopColor = Color.FromArgb(69, 150, 115);
 		private static readonly Color normalTickColor = Color.FromArgb(120, 120, 120);
 
 		private static readonly Color disabledTrackBorderColor = Color.FromArgb(60, 60, 60);

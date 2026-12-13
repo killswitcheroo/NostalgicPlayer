@@ -1,4 +1,4 @@
-﻿/******************************************************************************/
+/******************************************************************************/
 /* This source, or parts thereof, may be used in any software as long the     */
 /* license of NostalgicPlayer is keep. See the LICENSE file for more          */
 /* information.                                                               */
@@ -430,9 +430,9 @@ namespace Polycode.NostalgicPlayer.Library.Agent
 									settingAgents[agentSettings.SettingAgentId] = new AgentSettingsLoadInfo { LoadContext = loadContext, FileName = file, Settings = agentSettings };
 									foundAnything = true;
 								}
-								catch (Exception)
+								catch (Exception ex)
 								{
-									// If an exception is thrown, just ignore it and skip the file
+									System.Diagnostics.Trace.TraceWarning("Could not load settings agent {0} from {1}: {2}", t.FullName, file, ex);
 								}
 							}
 
