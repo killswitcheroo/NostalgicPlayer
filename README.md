@@ -1,4 +1,9 @@
-# NostalgicPlayer
+# TrackerAmp
+
+TrackerAmp is a vibe-coded fork of NostalgicPlayer. The original player and its playback engines are the work of the NostalgicPlayer project and its contributors.
+
+## NostalgicPlayer background
+
 Modules are relatively small files which contains various sound samples and information on how they should be played. This way of making music goes a long way back, and even at the time of the Commodore 64 the concept was used. But it was on the Amiga computer it really started off. The original type of modules were made with a program called SoundTracker, but since then a lot of different module types have shown up, all of them offering different features - such as more sound channels, more samples, realtime echo and so on.
 
 NostalgicPlayer is a program that can play these modules. NostalgicPlayer is a Windows version of the APlayer, which was started on the Amiga computer back in 1993, later continued on BeOS, and was a reaction to the lack of good module players for the Amiga.
