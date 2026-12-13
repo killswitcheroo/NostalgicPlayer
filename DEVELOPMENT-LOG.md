@@ -63,3 +63,10 @@
 - Bundled Silkscreen, Pixelify Sans, and VT323 for Commodore 64, Amiga, and ZX Spectrum respectively. The ZIP includes their OFL notices. Fonts are private to the player. Menu widths follow the rendered font.
 - Added original 8×8 character-cell glyphs and violet, cyan, gold, and coral accents to the C64 controls. Images use the existing theme image cache. The tracker display remains future work, with [SIDAMP](https://play.google.com/store/apps/details?id=org.garageapps.android.sidamp&hl=en) as a reference.
 - Verified the native Windows ZIP, bundled fonts and notices, C64 text and glyphs at minimum width, and light/dark switching through the new menu-row icons. Restored the existing theme after the test.
+
+## 2026-12-13 · TrackerAmp repository rename and metadata plan
+
+- Renamed the GitHub fork to `TrackerAmp`. The project began as a fork of NostalgicPlayer and will credit the upstream project and its contributors.
+- Metadata lookup will use filenames and folder names as clues for artist, track title, competition, and source game alongside embedded credits and corroborating archive records.
+- The Album field can use the verified source game title, demo or intro title, or competition name, as appropriate to the track's release.
+- File organization will be opt-in and will preserve original module filenames. These metadata and organizer changes are planned.
