@@ -2099,7 +2099,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 
 								AddFilesToList(files, checkForList: true);
 
-								LoadAndPlayModule(0);
+								jumpNumber = 0;
 								break;
 							}
 
