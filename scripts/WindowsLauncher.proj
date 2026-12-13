@@ -1,0 +1,10 @@
+<Project DefaultTargets="WriteLauncher">
+  <UsingTask TaskName="CreateAppHost" AssemblyFile="$(MSBuildToolsPath)/Sdks/Microsoft.NET.Sdk/tools/net11.0/Microsoft.NET.Build.Tasks.dll" />
+  <Target Name="WriteLauncher">
+    <CreateAppHost AppHostSourcePath="$(MSBuildToolsPath)/AppHostTemplate/apphost.exe"
+                   AppHostDestinationPath="$(PackageDirectory)/NostalgicPlayer.exe"
+                   AppBinaryName="app\NostalgicPlayer.dll"
+                   IntermediateAssembly="$(PackageDirectory)/app/NostalgicPlayer.dll"
+                   WindowsGraphicalUserInterface="true" />
+  </Target>
+</Project>
