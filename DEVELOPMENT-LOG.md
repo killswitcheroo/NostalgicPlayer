@@ -21,3 +21,9 @@
 - The exporter uses the tracker mixer and PCM WAV converter independently of live playback. Output is 44.1 kHz, 16-bit stereo. Each item uses its playlist subsong or the module default.
 - The export can be cancelled, and existing WAV files are preserved through numbered filenames. Modules that do not end within 30 minutes of audio are reported as failed.
 - Verified the new button exported two synthetic AHX files while normal playback was active. Both outputs had valid RIFF lengths, the expected PCM format, and non-silent samples.
+
+## 2026-12-13 · MP3 playlist export
+
+- The playlist Export button offers WAV and constant-bitrate MP3. MP3 defaults to 320 kbps and Joint Stereo, with bitrates from 64 to 320 kbps and a Stereo option.
+- MP3 uses FFmpeg with libmp3lame on the Windows PATH. WAV still uses the built-in converter. Both keep existing output files.
+- Checked MPEG frame headers for 320 kbps Joint Stereo and 192 kbps Stereo encodes of an AHX test render.

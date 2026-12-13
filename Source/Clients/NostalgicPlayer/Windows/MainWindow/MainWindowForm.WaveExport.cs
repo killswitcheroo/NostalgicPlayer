@@ -20,6 +20,48 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 		private ILoaderFactory waveExportLoaderFactory;
 		private CancellationTokenSource waveExportCancellation;
 
+		private bool SelectExportFormat(out int? bitrate, out bool jointStereo)
+		{
+			using var dialog = new Form
+			{
+				Text = "Export audio",
+				StartPosition = FormStartPosition.CenterParent,
+				FormBorderStyle = FormBorderStyle.FixedDialog,
+				MaximizeBox = false,
+				MinimizeBox = false,
+				AutoSize = true,
+				AutoSizeMode = AutoSizeMode.GrowAndShrink
+			};
+			var layout = new TableLayoutPanel { AutoSize = true, Padding = new Padding(12), ColumnCount = 2 };
+			dialog.Controls.Add(layout);
+			var format = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
+			var rates = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
+			var mode = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
+			format.Items.AddRange(new object[] { "WAV", "MP3" });
+			rates.Items.AddRange(new object[] { 64, 80, 96, 112, 128, 160, 192, 224, 256, 320 });
+			mode.Items.AddRange(new object[] { "Stereo", "Joint Stereo" });
+			format.SelectedIndexChanged += (_, _) => rates.Enabled = mode.Enabled = format.SelectedIndex == 1;
+			format.SelectedIndex = 0;
+			rates.SelectedItem = 320;
+			mode.SelectedIndex = 1;
+			layout.Controls.Add(new Label { Text = "Format", AutoSize = true }, 0, 0);
+			layout.Controls.Add(format, 1, 0);
+			layout.Controls.Add(new Label { Text = "MP3 bitrate (kbps)", AutoSize = true }, 0, 1);
+			layout.Controls.Add(rates, 1, 1);
+			layout.Controls.Add(new Label { Text = "MP3 stereo mode", AutoSize = true }, 0, 2);
+			layout.Controls.Add(mode, 1, 2);
+			var next = new Button { Text = "Next", DialogResult = DialogResult.OK };
+			var cancel = new Button { Text = "Cancel", DialogResult = DialogResult.Cancel };
+			layout.Controls.Add(cancel, 0, 3);
+			layout.Controls.Add(next, 1, 3);
+			dialog.AcceptButton = next;
+			dialog.CancelButton = cancel;
+			bool confirmed = dialog.ShowDialog(this) == DialogResult.OK;
+			bitrate = format.SelectedIndex == 1 ? (int)rates.SelectedItem : null;
+			jointStereo = mode.SelectedIndex == 1;
+			return confirmed;
+		}
+
 		private async void ExportWaveButton_Click(object sender, EventArgs e)
 		{
 			if (waveExportCancellation != null)
@@ -45,9 +87,13 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 				return;
 			}
 
+			if (!SelectExportFormat(out int? bitrate, out bool jointStereo))
+				return;
+
+			string formatName = bitrate.HasValue ? "MP3" : "WAV";
 			using var dialog = new FolderBrowserDialog
 			{
-				Description = $"Choose where to save {items.Length} WAV file(s).",
+				Description = $"Choose where to save {items.Length} {formatName} file(s).",
 				UseDescriptionForTitle = true
 			};
 			if (dialog.ShowDialog(this) != DialogResult.OK)
@@ -58,7 +104,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 			using var cancellation = new CancellationTokenSource();
 			waveExportCancellation = cancellation;
 			exportWaveButton.Text = "Stop";
-			exportWaveButton.AccessibleName = "Cancel WAV export";
+			exportWaveButton.AccessibleName = "Cancel audio export";
 
 			try
 			{
@@ -82,7 +128,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 								name = name.Replace(invalid, '_');
 
 							WaveExportOutput.Export(loader, item.Source, subSong, saver, directory,
-								string.IsNullOrWhiteSpace(name) ? "Module" : name, cancellation.Token);
+								string.IsNullOrWhiteSpace(name) ? "Module" : name, bitrate, jointStereo, cancellation.Token);
 							count++;
 						}
 						catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
@@ -98,21 +144,21 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 					return count;
 				});
 
-				string message = $"Saved {completed} of {inputs.Length} WAV file(s) to {directory}.";
+				string message = $"Saved {completed} of {inputs.Length} {formatName} file(s) to {directory}.";
 				if (cancellation.IsCancellationRequested)
 					message += "\r\nExport cancelled.";
 				if (errors.Count > 0)
 					message += "\r\n\r\n" + string.Join("\r\n", errors.Take(8)) +
 						(errors.Count > 8 ? $"\r\n{errors.Count - 8} more file(s) failed." : "");
 
-				MessageBox.Show(this, message, "Export WAV", MessageBoxButtons.OK,
+				MessageBox.Show(this, message, "Export audio", MessageBoxButtons.OK,
 					errors.Count > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
 			}
 			finally
 			{
 				waveExportCancellation = null;
-				exportWaveButton.Text = "WAV";
-				exportWaveButton.AccessibleName = "Export WAV";
+				exportWaveButton.Text = "Export";
+				exportWaveButton.AccessibleName = "Export audio";
 				exportWaveButton.Enabled = true;
 			}
 		}

@@ -165,8 +165,8 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 			exportWaveButton.Name = "exportWaveButton";
 			exportWaveButton.Size = new System.Drawing.Size(50, 24);
 			exportWaveButton.TabIndex = 8;
-			exportWaveButton.Text = "WAV";
-			exportWaveButton.AccessibleName = "Export WAV";
+			exportWaveButton.Text = "Export";
+			exportWaveButton.AccessibleName = "Export audio";
 			exportWaveButton.Click += ExportWaveButton_Click;
 			//
 			// diskButton

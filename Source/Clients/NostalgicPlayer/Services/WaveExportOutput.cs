@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Threading;
 using Polycode.NostalgicPlayer.Kit.Bases;
@@ -22,7 +23,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Services
 
 		private SoundStream stream;
 
-		internal static void Export(LoaderBase loader, string source, int subSong, ISampleSaverAgent saver, string directory, string name, CancellationToken cancellationToken)
+		internal static void Export(LoaderBase loader, string source, int subSong, ISampleSaverAgent saver, string directory, string name, int? bitrate, bool jointStereo, CancellationToken cancellationToken)
 		{
 			if (!loader.Load(source, out string error))
 				throw new InvalidOperationException(error);
@@ -47,7 +48,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Services
 					try
 					{
 						output.WriteWave(saver, directory, name, player.StaticModuleInformation.Title,
-							player.StaticModuleInformation.Author, cancellationToken);
+							player.StaticModuleInformation.Author, bitrate, jointStereo, cancellationToken);
 					}
 					finally
 					{
@@ -65,9 +66,10 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Services
 			}
 		}
 
-		private void WriteWave(ISampleSaverAgent saver, string directory, string name, string title, string author, CancellationToken cancellationToken)
+		private void WriteWave(ISampleSaverAgent saver, string directory, string name, string title, string author, int? bitrate, bool jointStereo, CancellationToken cancellationToken)
 		{
 			string temporaryFile = Path.Combine(directory, $".{Guid.NewGuid():N}.wav.tmp");
+			string encodedFile = temporaryFile + ".mp3";
 			try
 			{
 				var format = new SaveSampleFormatInfo(16, Channels, Frequency, 0, 0, title, author);
@@ -110,13 +112,19 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Services
 				}
 
 				cancellationToken.ThrowIfCancellationRequested();
+				if (bitrate.HasValue)
+					EncodeMp3(temporaryFile, encodedFile, bitrate.Value, jointStereo, cancellationToken);
+
+				string extension = bitrate.HasValue ? "mp3" : "wav";
+				string completedFile = bitrate.HasValue ? encodedFile : temporaryFile;
+				cancellationToken.ThrowIfCancellationRequested();
 				for (int suffix = 1; ; suffix++)
 				{
-					string fileName = suffix == 1 ? $"{name}.wav" : $"{name} ({suffix}).wav";
+					string fileName = suffix == 1 ? $"{name}.{extension}" : $"{name} ({suffix}).{extension}";
 					string destination = Path.Combine(directory, fileName);
 					try
 					{
-						File.Move(temporaryFile, destination);
+						File.Move(completedFile, destination);
 						break;
 					}
 					catch (IOException) when (File.Exists(destination))
@@ -128,7 +136,49 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Services
 			finally
 			{
 				File.Delete(temporaryFile);
+				File.Delete(encodedFile);
 			}
+		}
+
+		private static void EncodeMp3(string input, string output, int bitrate, bool jointStereo, CancellationToken cancellationToken)
+		{
+			var start = new ProcessStartInfo
+			{
+				FileName = "ffmpeg.exe",
+				UseShellExecute = false,
+				CreateNoWindow = true,
+				RedirectStandardError = true
+			};
+			foreach (string argument in new[] { "-nostdin", "-hide_banner", "-loglevel", "error", "-n", "-i", input,
+				"-c:a", "libmp3lame", "-b:a", FormattableString.Invariant($"{bitrate}k"), "-joint_stereo", jointStereo ? "1" : "0", output })
+				start.ArgumentList.Add(argument);
+
+			using var process = new Process { StartInfo = start };
+			try
+			{
+				process.Start();
+			}
+			catch (System.ComponentModel.Win32Exception ex)
+			{
+				throw new InvalidOperationException("MP3 export requires FFmpeg with libmp3lame on your PATH.", ex);
+			}
+
+			var errors = process.StandardError.ReadToEndAsync();
+			try
+			{
+				process.WaitForExitAsync(cancellationToken).GetAwaiter().GetResult();
+			}
+			catch (OperationCanceledException)
+			{
+				try { process.Kill(); }
+				catch (InvalidOperationException) { }
+				process.WaitForExit();
+				throw;
+			}
+
+			string message = errors.GetAwaiter().GetResult();
+			if (process.ExitCode != 0)
+				throw new InvalidOperationException($"FFmpeg could not encode the MP3: {message.Trim()}");
 		}
 
 		public override AgentResult SwitchStream(SoundStream soundStream, string fileName, string moduleName, string author, out string errorMessage)
