@@ -1,4 +1,4 @@
-﻿/******************************************************************************/
+/******************************************************************************/
 /* This source, or parts thereof, may be used in any software as long the     */
 /* license of NostalgicPlayer is keep. See the LICENSE file for more          */
 /* information.                                                               */
@@ -32,6 +32,7 @@ namespace Polycode.NostalgicPlayer.Library.Players
 
 		private IOutputAgent outputAgent;
 		private bool visualsStarted;
+		private bool enableVisuals;
 		private MixerStream soundStream;
 
 		/********************************************************************/
@@ -88,6 +89,7 @@ namespace Polycode.NostalgicPlayer.Library.Players
 				lock (playerLock)
 				{
 					outputAgent = playerConfiguration.OutputAgent;
+					enableVisuals = playerConfiguration.EnableVisuals;
 
 					Loader loader = playerConfiguration.LoaderInfo as Loader;
 					if (loader == null)
@@ -225,33 +227,36 @@ namespace Polycode.NostalgicPlayer.Library.Players
 
 					StaticModuleInformation.PlayBackSpeakers = soundStream.VisualizerSpeakers;
 
-					// Build note frequency table
-					uint[][] noteFrequencies = null;
-					if (StaticModuleInformation.Samples != null)
+					if (enableVisuals)
 					{
-						noteFrequencies = new uint[StaticModuleInformation.Samples.Length][];
-						for (int i = 0; i < noteFrequencies.Length; i++)
-							noteFrequencies[i] = StaticModuleInformation.Samples[i].NoteFrequencies;
-					}
+						// Build note frequency table
+						uint[][] noteFrequencies = null;
+						if (StaticModuleInformation.Samples != null)
+						{
+							noteFrequencies = new uint[StaticModuleInformation.Samples.Length][];
+							for (int i = 0; i < noteFrequencies.Length; i++)
+								noteFrequencies[i] = StaticModuleInformation.Samples[i].NoteFrequencies;
+						}
 
-					// Tell all visuals to start
-					bool channelChangeEnabled = ((currentPlayer.SupportFlags & ModulePlayerSupportFlag.BufferMode) == 0) || ((currentPlayer.SupportFlags & (ModulePlayerSupportFlag.BufferMode | ModulePlayerSupportFlag.Visualize)) == (ModulePlayerSupportFlag.BufferMode | ModulePlayerSupportFlag.Visualize));
+						// Tell all visuals to start
+						bool channelChangeEnabled = ((currentPlayer.SupportFlags & ModulePlayerSupportFlag.BufferMode) == 0) || ((currentPlayer.SupportFlags & (ModulePlayerSupportFlag.BufferMode | ModulePlayerSupportFlag.Visualize)) == (ModulePlayerSupportFlag.BufferMode | ModulePlayerSupportFlag.Visualize));
 
-					// Set before the first visual is told, so they are told to stop
-					// even if one of them fails to start
-					visualsStarted = true;
+						// Set before the first visual is told, so they are told to stop
+						// even if one of them fails to start
+						visualsStarted = true;
 
-					foreach (IVisualAgent visualAgent in agentManager.GetRegisteredVisualAgent())
-					{
-						visualAgent.CleanupVisual();
+						foreach (IVisualAgent visualAgent in agentManager.GetRegisteredVisualAgent())
+						{
+							visualAgent.CleanupVisual();
 
-						if (!channelChangeEnabled && (visualAgent is IChannelChangeVisualAgent))
-							continue;
+							if (!channelChangeEnabled && (visualAgent is IChannelChangeVisualAgent))
+								continue;
 
-						visualAgent.InitVisual(StaticModuleInformation.Channels, StaticModuleInformation.VirtualChannels, StaticModuleInformation.PlayBackSpeakers);
+							visualAgent.InitVisual(StaticModuleInformation.Channels, StaticModuleInformation.VirtualChannels, StaticModuleInformation.PlayBackSpeakers);
 
-						if (visualAgent is IChannelChangeVisualAgent channelChangeVisualAgent)
-							channelChangeVisualAgent.SetNoteFrequencies(noteFrequencies);
+							if (visualAgent is IChannelChangeVisualAgent channelChangeVisualAgent)
+								channelChangeVisualAgent.SetNoteFrequencies(noteFrequencies);
+						}
 					}
 
 					outputAgent.Play();

@@ -14,3 +14,10 @@
 - Started and closed the player successfully with no Themes directory. Custom themes are now optional at startup.
 - Exported a test module to 16-bit stereo PCM WAV at 44.1 kHz. The resulting 1,354,796-byte file had a matching RIFF length after the player closed with exit code 0.
 - Opened the Disk Saver settings panel from Window → Agent settings → Disk Saver in the standalone player.
+
+## 2026-12-13 · Playlist WAV export
+
+- Added a WAV button next to the playlist controls. It exports the selection or the whole playlist when there is no selection.
+- The exporter uses the tracker mixer and PCM WAV converter independently of live playback. Output is 44.1 kHz, 16-bit stereo. Each item uses its playlist subsong or the module default.
+- The export can be cancelled, and existing WAV files are preserved through numbered filenames. Modules that do not end within 30 minutes of audio are reported as failed.
+- Verified the new button exported two synthetic AHX files while normal playback was active. Both outputs had valid RIFF lengths, the expected PCM format, and non-silent samples.

@@ -1,4 +1,4 @@
-﻿/******************************************************************************/
+/******************************************************************************/
 /* This source, or parts thereof, may be used in any software as long the     */
 /* license of NostalgicPlayer is keep. See the LICENSE file for more          */
 /* information.                                                               */
@@ -118,8 +118,11 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 				bufferDirect = (currentPlayer.SupportFlags & ModulePlayerSupportFlag.BufferDirect) != 0;
 
 				// Allocate and initialize he visual component
-				currentVisualizer = visualizerFactory.GetVisualizer();
-				currentVisualizer.Initialize();
+				if (playerConfiguration.EnableVisuals)
+				{
+					currentVisualizer = visualizerFactory.GetVisualizer();
+					currentVisualizer.Initialize();
+				}
 
 				if (bufferDirect)
 					currentMixer = new MixerBufferDirect();
@@ -264,7 +267,7 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 			base.Pause();
 
 			playing = false;
-			currentVisualizer.TellAgentsAboutPauseState(true);
+			currentVisualizer?.TellAgentsAboutPauseState(true);
 		}
 
 
@@ -278,7 +281,7 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 		{
 			base.Resume();
 
-			currentVisualizer.TellAgentsAboutPauseState(false);
+			currentVisualizer?.TellAgentsAboutPauseState(false);
 			playing = true;
 		}
 
@@ -305,7 +308,7 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 			mixingBuffers = CreateMixerBuffers();
 
 			currentMixer.SetOutputFormat(outputInformation);
-			currentVisualizer.SetOutputFormat(outputInformation);
+			currentVisualizer?.SetOutputFormat(outputInformation);
 			amigaFilter = new AmigaFilter(mixerFrequency, outputChannelCount);
 
 			// Save current equalizer bands and pre-amp before creating new equalizer
@@ -514,7 +517,7 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 			int totalFrames = Math.Max(totalFramesProcessed, extraFramesProcessed);
 
 			// Tell visual agents about the mixed data
-			currentVisualizer.TellAgentsAboutMixedData(outputBuffer, Math.Max(totalFrames, framesToProcess), downMixer.GetVisualizersChannelMapping(currentMixerInfo), outputChannelCount);
+			currentVisualizer?.TellAgentsAboutMixedData(outputBuffer, Math.Max(totalFrames, framesToProcess), downMixer.GetVisualizersChannelMapping(currentMixerInfo), outputChannelCount);
 
 			return totalFrames;
 		}
@@ -637,7 +640,7 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 							// If at least one channel has changed its information,
 							// tell visual agents about it
 							if ((channelChanges != null) && channelChanges.Any(x => x != null))
-								currentVisualizer.QueueChannelChange(channelChanges, framesTakenSinceLastCall);
+								currentVisualizer?.QueueChannelChange(channelChanges, framesTakenSinceLastCall);
 
 							// If any module information has been updated, queue those
 							ModuleInfoChanged[] moduleInfoChanges = currentPlayer.GetChangedInformation();
@@ -694,7 +697,7 @@ namespace Polycode.NostalgicPlayer.Library.Sound.Mixer
 					int leftInFrames = Math.Min(framesLeft, todoInFrames);
 
 					// Call visualizers
-					currentVisualizer.TellAgentsAboutChannelChange(leftInFrames);
+					currentVisualizer?.TellAgentsAboutChannelChange(leftInFrames);
 
 					// Prepare the mixing buffers
 					ClearMixingBuffers(leftInFrames);

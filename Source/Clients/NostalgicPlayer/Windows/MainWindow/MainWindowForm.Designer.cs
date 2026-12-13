@@ -1,4 +1,4 @@
-﻿namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
+namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 {
 	partial class MainWindowForm
 	{
@@ -38,6 +38,7 @@
 			moduleInfoButton = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicImageButton();
 			masterVolumeTrackBar = new Polycode.NostalgicPlayer.Controls.Sliders.NostalgicVolumeBar();
 			listButtonsBox = new Polycode.NostalgicPlayer.Controls.Containers.NostalgicBox();
+			exportWaveButton = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicButton();
 			diskButton = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicImageButton();
 			listButton = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicImageButton();
 			moveModulesDownButton = new Polycode.NostalgicPlayer.Controls.Buttons.NostalgicImageButton();
@@ -144,6 +145,7 @@
 			// listButtonsBox
 			// 
 			listButtonsBox.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left;
+			listButtonsBox.Controls.Add(exportWaveButton);
 			listButtonsBox.Controls.Add(diskButton);
 			listButtonsBox.Controls.Add(listButton);
 			listButtonsBox.Controls.Add(moveModulesDownButton);
@@ -154,9 +156,19 @@
 			listButtonsBox.Controls.Add(addModuleButton);
 			listButtonsBox.Location = new System.Drawing.Point(4, 176);
 			listButtonsBox.Name = "listButtonsBox";
-			listButtonsBox.Size = new System.Drawing.Size(230, 34);
+			listButtonsBox.Size = new System.Drawing.Size(284, 34);
 			listButtonsBox.TabIndex = 6;
 			// 
+			// exportWaveButton
+			//
+			exportWaveButton.Location = new System.Drawing.Point(228, 4);
+			exportWaveButton.Name = "exportWaveButton";
+			exportWaveButton.Size = new System.Drawing.Size(50, 24);
+			exportWaveButton.TabIndex = 8;
+			exportWaveButton.Text = "WAV";
+			exportWaveButton.AccessibleName = "Export WAV";
+			exportWaveButton.Click += ExportWaveButton_Click;
+			//
 			// diskButton
 			// 
 			diskButton.ImageArea = NostalgicPlayer.Controls.Types.ImageBankArea.Main;
@@ -234,16 +246,16 @@
 			listInfoBox.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
 			listInfoBox.Controls.Add(totalLabel);
 			listInfoBox.Controls.Add(timeLabel);
-			listInfoBox.Location = new System.Drawing.Point(238, 176);
+			listInfoBox.Location = new System.Drawing.Point(292, 176);
 			listInfoBox.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
 			listInfoBox.Name = "listInfoBox";
-			listInfoBox.Size = new System.Drawing.Size(174, 34);
+			listInfoBox.Size = new System.Drawing.Size(120, 34);
 			listInfoBox.TabIndex = 7;
 			// 
 			// totalLabel
 			// 
 			totalLabel.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
-			totalLabel.Location = new System.Drawing.Point(140, 8);
+			totalLabel.Location = new System.Drawing.Point(86, 8);
 			totalLabel.Name = "totalLabel";
 			totalLabel.Size = new System.Drawing.Size(28, 18);
 			totalLabel.TabIndex = 1;
@@ -480,7 +492,7 @@
 			KeyPreview = true;
 			MainMenuStrip = menuBar;
 			Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
-			MinimumSize = new System.Drawing.Size(432, 320);
+			MinimumSize = new System.Drawing.Size(470, 320);
 			Name = "MainWindowForm";
 			infoBox.ResumeLayout(false);
 			infoBox.PerformLayout();
@@ -509,6 +521,7 @@
 		private NostalgicPlayer.Controls.Buttons.NostalgicImageButton moveModulesDownButton;
 		private NostalgicPlayer.Controls.Buttons.NostalgicImageButton moveModulesUpButton;
 		private NostalgicPlayer.Controls.Buttons.NostalgicImageButton listButton;
+		private NostalgicPlayer.Controls.Buttons.NostalgicButton exportWaveButton;
 		private NostalgicPlayer.Controls.Buttons.NostalgicImageButton diskButton;
 		private NostalgicPlayer.Controls.Containers.NostalgicBox listInfoBox;
 		private NostalgicPlayer.Controls.Texts.NostalgicLabel totalLabel;

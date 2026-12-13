@@ -185,7 +185,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 		/// Called from FormCreatorService
 		/// </summary>
 		/********************************************************************/
-		public void InitializeForm(IApplicationContext applicationContext, IProgressCallbackFactory progressCallbackFactory, MainWindowApiAdapter mainWindowApiAdapter, IPlatformPath platformPath, IModuleDatabase moduleDatabase, IAgentManager agentManager, IPlaylistFactory playlistFactory, ISettingsService settingsService, ModuleSettings moduleSettings, OptionSettings optionSettings, PathSettings pathSettings, SoundSettings soundSettings, ThemeSettings themeSettings, IThemeManager themeManager, IThemeFileService themeFileService, IFormCreatorService formCreatorService, IFileScannerService fileScannerService, IModuleHandlerService moduleHandlerService, IArchiveDetector archiveDetector, ISystemMediaTransportControlsService systemMediaTransportControlsService, ListItemMapper listItemMapper)
+		public void InitializeForm(IApplicationContext applicationContext, IProgressCallbackFactory progressCallbackFactory, MainWindowApiAdapter mainWindowApiAdapter, IPlatformPath platformPath, IModuleDatabase moduleDatabase, IAgentManager agentManager, IPlaylistFactory playlistFactory, ISettingsService settingsService, ModuleSettings moduleSettings, OptionSettings optionSettings, PathSettings pathSettings, SoundSettings soundSettings, ThemeSettings themeSettings, IThemeManager themeManager, IThemeFileService themeFileService, IFormCreatorService formCreatorService, IFileScannerService fileScannerService, IModuleHandlerService moduleHandlerService, IArchiveDetector archiveDetector, ISystemMediaTransportControlsService systemMediaTransportControlsService, ListItemMapper listItemMapper, ILoaderFactory exportLoaderFactory)
 		{
 			this.applicationContext = applicationContext;
 			this.platformPath = platformPath;
@@ -214,6 +214,8 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 			disableEscapeKey = true;
 
 			// Initialize member variables
+			waveExportLoaderFactory = exportLoaderFactory;
+			FormClosing += CancelWaveExportOnClose;
 			playItem = null;
 			currentPositionPercent = 0;
 
@@ -3726,6 +3728,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 			toolTip.SetToolTip(moveModulesDownButton, Resources.IDS_TIP_MAIN_DOWN);
 			toolTip.SetToolTip(listButton, Resources.IDS_TIP_MAIN_LIST);
 			toolTip.SetToolTip(diskButton, Resources.IDS_TIP_MAIN_DISK);
+			toolTip.SetToolTip(exportWaveButton, "Export selected modules to WAV, or export the whole playlist when nothing is selected");
 
 			toolTip.SetToolTip(timeLabel, Resources.IDS_TIP_MAIN_TIME);
 			toolTip.SetToolTip(totalLabel, Resources.IDS_TIP_MAIN_TOTAL);
