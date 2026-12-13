@@ -18,6 +18,28 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 		private sealed record PlaylistTabSnapshot(string Name, PlaylistFileInfo[] Items);
 		private sealed record PlaylistWorkspace(int SelectedIndex, PlaylistTabSnapshot[] Tabs);
 
+		private sealed record PlaylistTreeTrack(int Index, ModuleListListItem Item);
+
+		private sealed class PlaylistTreeFolder(string name, string tooltip = null)
+		{
+			private readonly Dictionary<string, PlaylistTreeFolder> folders = new(StringComparer.OrdinalIgnoreCase);
+			public string Name { get; } = name;
+			public string Tooltip { get; } = tooltip;
+			public List<object> Entries { get; } = [];
+
+			public PlaylistTreeFolder GetFolder(string key, string displayName)
+			{
+				if (!folders.TryGetValue(key, out PlaylistTreeFolder folder))
+				{
+					folder = new PlaylistTreeFolder(displayName, key);
+					folders.Add(key, folder);
+					Entries.Add(folder);
+				}
+
+				return folder;
+			}
+		}
+
 		private NostalgicTab playlistTabs;
 		private NostalgicTabPage activePlaylistTab;
 		private NostalgicTabPage addPlaylistTab;
@@ -75,19 +97,24 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 			{
 				Dock = DockStyle.Fill,
 				AllowDrop = true,
-				BackColor = Color.FromArgb(21, 25, 28),
-				ForeColor = Color.Gainsboro,
+				BackColor = theme.ModuleListColors.BackgroundColor,
+				ForeColor = theme.ModuleListColors.NormalItemTextColor,
 				HideSelection = false,
 				ShowNodeToolTips = true,
 				AccessibleName = "Playlist folder tree"
 			};
+			playlistTree.BeforeExpand += (_, e) =>
+			{
+				if (e.Node.Tag is PlaylistTreeFolder folder && e.Node.Nodes.Count == 1 && e.Node.Nodes[0].Tag == null)
+					PopulatePlaylistTreeNodes(e.Node.Nodes, folder);
+			};
 			playlistTree.AfterSelect += (_, e) => SelectPlaylistTreeItems(e.Node);
 			playlistTree.NodeMouseDoubleClick += (_, e) =>
 			{
-				if (e.Node.Tag is ModuleListListItem item)
+				if (!treeUpdatePending && e.Node.Tag is PlaylistTreeTrack track)
 				{
 					StopAndFreeModule();
-					LoadAndPlayModule(item);
+					LoadAndPlayModule(track.Item);
 				}
 			};
 			playlistTree.DragEnter += (_, e) => e.Effect = e.Data?.GetDataPresent(DataFormats.FileDrop) == true
@@ -238,9 +265,11 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 				if (!grouped)
 					return;
 
-				foreach (ModuleListListItem item in moduleList.Items)
+				var root = new PlaylistTreeFolder(string.Empty);
+				for (int index = 0; index < moduleList.Items.Count; index++)
 				{
-					TreeNodeCollection nodes = playlistTree.Nodes;
+					ModuleListListItem item = moduleList.Items[index];
+					PlaylistTreeFolder parent = root;
 					string[] folders = item.FolderPath ?? [];
 					for (int depth = 0; depth < folders.Length; depth++)
 					{
@@ -248,24 +277,18 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 						if (string.IsNullOrWhiteSpace(folder))
 							continue;
 
-						TreeNode existing = nodes[folder];
-						if (existing == null)
-						{
-							string name = depth == 0 ? Path.GetFileName(folder) : folder;
-							existing = nodes.Add(folder, string.IsNullOrEmpty(name) ? folder : name);
-							existing.ToolTipText = folder;
-						}
-
-						nodes = existing.Nodes;
+						string name = depth == 0 ? Path.GetFileName(folder) : folder;
+						parent = parent.GetFolder(folder, string.IsNullOrEmpty(name) ? folder : name);
 					}
 
-					nodes.Add(new TreeNode(item.ListItem.DisplayName) { Tag = item });
+					parent.Entries.Add(new PlaylistTreeTrack(index, item));
 				}
 
-				foreach (TreeNode root in playlistTree.Nodes)
+				PopulatePlaylistTreeNodes(playlistTree.Nodes, root);
+				foreach (TreeNode node in playlistTree.Nodes)
 				{
-					if (root.Tag == null)
-						root.Expand();
+					if (node.Tag is PlaylistTreeFolder)
+						node.Expand();
 				}
 			}
 			finally
@@ -274,26 +297,45 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 			}
 		}
 
+		private static void PopulatePlaylistTreeNodes(TreeNodeCollection nodes, PlaylistTreeFolder folder)
+		{
+			nodes.Clear();
+			foreach (object entry in folder.Entries)
+			{
+				if (entry is PlaylistTreeFolder child)
+				{
+					var node = new TreeNode(child.Name) { Tag = child, ToolTipText = child.Tooltip };
+					if (child.Entries.Count > 0)
+						node.Nodes.Add(new TreeNode());
+					nodes.Add(node);
+				}
+				else if (entry is PlaylistTreeTrack track)
+					nodes.Add(new TreeNode(track.Item.ListItem.DisplayName) { Tag = track });
+			}
+		}
+
 		private void SelectPlaylistTreeItems(TreeNode node)
 		{
-			var items = new HashSet<ModuleListListItem>();
-			var pending = new Stack<TreeNode>();
-			if (node == null)
+			if (treeUpdatePending || node?.Tag == null)
 				return;
 
-			pending.Push(node);
-			while (pending.TryPop(out TreeNode current))
+			var indexes = new List<int>();
+			var pending = new Stack<object>();
+			pending.Push(node.Tag);
+			while (pending.TryPop(out object entry))
 			{
-				if (current.Tag is ModuleListListItem item)
-					items.Add(item);
-				foreach (TreeNode child in current.Nodes)
-					pending.Push(child);
+				if (entry is PlaylistTreeTrack track)
+					indexes.Add(track.Index);
+				else if (entry is PlaylistTreeFolder folder)
+				{
+					foreach (object child in folder.Entries)
+						pending.Push(child);
+				}
 			}
 
-			int[] indexes = moduleList.Items.Select((item, index) => (item, index))
-				.Where(entry => items.Contains(entry.item)).Select(entry => entry.index).ToArray();
+			indexes.Sort();
 			moduleList.SetSelectedIndexes(indexes);
-			if (indexes.Length > 0)
+			if (indexes.Count > 0)
 				moduleList.TopIndex = indexes[0];
 		}
 

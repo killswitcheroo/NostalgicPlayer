@@ -1,4 +1,4 @@
-﻿/******************************************************************************/
+/******************************************************************************/
 /* This source, or parts thereof, may be used in any software as long the     */
 /* license of NostalgicPlayer is keep. See the LICENSE file for more          */
 /* information.                                                               */
@@ -67,7 +67,9 @@ namespace Polycode.NostalgicPlayer.Controls.Theme.Standard
 		/// Returns a unique ID for the theme
 		/// </summary>
 		/********************************************************************/
-		public Guid Id => new Guid("DA6C654D-823C-41AB-AC97-B759943555CF");
+		internal static readonly Guid ThemeId = new("DA6C654D-823C-41AB-AC97-B759943555CF");
+
+		public Guid Id => ThemeId;
 
 
 

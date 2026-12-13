@@ -5,7 +5,7 @@
 /******************************************************************************/
 using System;
 using Polycode.NostalgicPlayer.Client.GuiPlayer.Services;
-using Polycode.NostalgicPlayer.Controls.Theme.Dark;
+using Polycode.NostalgicPlayer.Controls.Theme;
 using Polycode.NostalgicPlayer.Kit.Utility.Interfaces;
 
 namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Containers.Settings
@@ -41,7 +41,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Containers.Settings
 				if (Guid.TryParse(settings.GetStringEntry("Theme", "ActiveTheme"), out Guid g))
 					return g;
 
-				return new DarkTheme().Id;
+				return RetroThemes.GetVariant(Guid.Empty, dark: true);
 			}
 
 			set => settings.SetStringEntry("Theme", "ActiveTheme", value.ToString("D"));

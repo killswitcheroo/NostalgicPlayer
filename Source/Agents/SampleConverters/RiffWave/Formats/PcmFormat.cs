@@ -1,9 +1,10 @@
-﻿/******************************************************************************/
+/******************************************************************************/
 /* This source, or parts thereof, may be used in any software as long the     */
 /* license of NostalgicPlayer is keep. See the LICENSE file for more          */
 /* information.                                                               */
 /******************************************************************************/
 using System;
+using System.Buffers.Binary;
 using Polycode.NostalgicPlayer.Kit.Containers;
 using Polycode.NostalgicPlayer.Kit.Containers.Flags;
 using Polycode.NostalgicPlayer.Kit.Streams;
@@ -236,50 +237,34 @@ namespace Polycode.NostalgicPlayer.Agent.SampleConverter.RiffWave.Formats
 		/********************************************************************/
 		protected override int WriteData(WriterStream stream, int[] buffer, int length)
 		{
-			if (saveFormat.Bits == 8)
+			int bytesPerSample = saveFormat.Bits / 8;
+			if (saveFormat.Bits is not (8 or 16 or 32))
+				return 0;
+
+			int byteCount = checked(length * bytesPerSample);
+			if (saveBuffer == null || byteCount > saveBuffer.Length)
+				saveBuffer = new byte[byteCount];
+
+			switch (saveFormat.Bits)
 			{
-				// Do we need to reallocate the buffer?
-				if ((saveBuffer == null) || (length > saveBuffer.Length))
-				{
-					// Allocate new buffer to store the converted samples into
-					saveBuffer = new byte[length];
-				}
+				case 8:
+					for (int i = 0; i < length; i++)
+						saveBuffer[i] = (byte)((buffer[i] >> 24) + 128);
+					break;
 
-				// Convert to unsigned 8-bit
-				for (int i = 0; i < length; i++)
-					saveBuffer[i] = (byte)((buffer[i] >> 24) + 128);
+				case 16:
+					for (int i = 0; i < length; i++)
+						BinaryPrimitives.WriteInt16LittleEndian(saveBuffer.AsSpan(i * 2, 2), (short)(buffer[i] >> 16));
+					break;
 
-				// Write the data
-				stream.Write(saveBuffer, 0, length);
-
-				return length;
+				case 32:
+					for (int i = 0; i < length; i++)
+						BinaryPrimitives.WriteInt32LittleEndian(saveBuffer.AsSpan(i * 4, 4), buffer[i]);
+					break;
 			}
 
-			if (saveFormat.Bits == 16)
-			{
-				// Convert to signed 16-bit
-				for (int i = 0; i < length; i++)
-				{
-					int sample = buffer[i];
-					stream.Write_L_UINT16((ushort)(sample >> 16));
-				}
-
-				return length * 2;
-			}
-
-			if (saveFormat.Bits == 32)
-			{
-				// Convert to signed 32-bit
-				for (int i = 0; i < length; i++)
-				{
-					int sample = buffer[i];
-					stream.Write_L_UINT32((uint)sample);
-				}
-
-				return length * 4;
-			}
-
-			return 0;
+			stream.Write(saveBuffer, 0, byteCount);
+			return byteCount;
 		}
 		#endregion
 	}

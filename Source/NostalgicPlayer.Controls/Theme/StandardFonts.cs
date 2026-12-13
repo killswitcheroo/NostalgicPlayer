@@ -1,4 +1,4 @@
-﻿/******************************************************************************/
+/******************************************************************************/
 /* This source, or parts thereof, may be used in any software as long the     */
 /* license of NostalgicPlayer is keep. See the LICENSE file for more          */
 /* information.                                                               */
@@ -24,12 +24,12 @@ namespace Polycode.NostalgicPlayer.Controls.Theme
 		/// Constructor
 		/// </summary>
 		/********************************************************************/
-		public StandardFonts()
+		public StandardFonts(string family = "Microsoft Sans Serif", string monospace = "Lucida Console")
 		{
-			regularFont = new Font("Microsoft Sans Serif", 8.0f, FontStyle.Regular, GraphicsUnit.Point);
-			monospaceFont = new Font("Lucida Console", 8.0f, FontStyle.Regular, GraphicsUnit.Point);
-			tabFont = new Font("Microsoft Sans Serif", 10.0f, FontStyle.Regular, GraphicsUnit.Point);
-			groupFont = new Font("Microsoft Sans Serif", 9.0f, FontStyle.Regular, GraphicsUnit.Point);
+			regularFont = new Font(family, 8.0f, FontStyle.Regular, GraphicsUnit.Point);
+			monospaceFont = new Font(monospace, 8.0f, FontStyle.Regular, GraphicsUnit.Point);
+			tabFont = new Font(family, 10.0f, FontStyle.Regular, GraphicsUnit.Point);
+			groupFont = new Font(family, 9.0f, FontStyle.Regular, GraphicsUnit.Point);
 		}
 
 

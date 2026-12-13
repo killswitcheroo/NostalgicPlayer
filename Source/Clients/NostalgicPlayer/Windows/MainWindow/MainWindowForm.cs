@@ -206,6 +206,8 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 			this.listItemMapper = listItemMapper;
 
 			SetTheme(themeManager, themeSettings, themeFileService);
+			captionThemeManager = themeManager;
+			captionThemeSettings = themeSettings;
 
 			// Initialize the adapter with the created form
 			mainWindowApiAdapter.Initialize(this);
@@ -232,6 +234,8 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 			// Initialize main window
 			SetupControls();
 			InitializePlaylistTabs(themeManager.CurrentTheme);
+			themeManager.AfterThemeChange += UpdatePlaylistTreeTheme;
+			Disposed += (_, _) => themeManager.AfterThemeChange -= UpdatePlaylistTreeTheme;
 
 			// Initialize helper classes
 			if ((new DateTime(optionSettings.LastCleanupTime).AddDays(7) < DateTime.Now))

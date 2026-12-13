@@ -38,4 +38,5 @@ MP3 export uses FFmpeg with libmp3lame on the Windows PATH.
 & tar.exe -a -cf $archive -C $package .
 if ($LASTEXITCODE) { throw 'Failed to create the Windows ZIP.' }
 
+& (Join-Path $PSScriptRoot 'Test-WindowsPackage.ps1') -Archive $archive
 Get-Item -LiteralPath $archive

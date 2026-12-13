@@ -69,7 +69,9 @@ namespace Polycode.NostalgicPlayer.Controls.Theme.Dark
 		/// Returns a unique ID for the theme
 		/// </summary>
 		/********************************************************************/
-		public Guid Id => new Guid("DBBEA269-C589-43D8-B875-9132F3EF45BB");
+		internal static readonly Guid ThemeId = new("DBBEA269-C589-43D8-B875-9132F3EF45BB");
+
+		public Guid Id => ThemeId;
 
 
 

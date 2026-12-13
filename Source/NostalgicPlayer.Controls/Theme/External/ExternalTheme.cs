@@ -1,4 +1,4 @@
-﻿/******************************************************************************/
+/******************************************************************************/
 /* This source, or parts thereof, may be used in any software as long the     */
 /* license of NostalgicPlayer is keep. See the LICENSE file for more          */
 /* information.                                                               */
@@ -19,16 +19,19 @@ namespace Polycode.NostalgicPlayer.Controls.Theme.External
 	/// </summary>
 	public class ExternalTheme : ITheme, IDisposable
 	{
-		private StandardTheme standardTheme;
+		private ITheme fallbackTheme;
+		private StandardFonts customFonts;
 
 		/********************************************************************/
 		/// <summary>
 		/// Constructor
 		/// </summary>
 		/********************************************************************/
-		internal ExternalTheme(ThemeFileModel model)
+		internal ExternalTheme(ThemeFileModel model, ITheme fallback = null, StandardFonts fonts = null, bool isInternal = false)
 		{
-			standardTheme = new StandardTheme();
+			fallbackTheme = fallback ?? new StandardTheme();
+			customFonts = fonts;
+			IsInternal = isInternal;
 
 			Id = model.Id.Value;
 			Name = model.Name;
@@ -36,27 +39,27 @@ namespace Polycode.NostalgicPlayer.Controls.Theme.External
 
 			Dictionary<string, Dictionary<string, string>> colors = MakeCaseInsensitive(model.Colors);
 
-			ImageColors = new ExternalImageColors(MakeCaseInsensitive(model.ImageColors), standardTheme.ImageColors);
-			FormColors = new ExternalFormColors(colors.GetValueOrDefault(nameof(ITheme.FormColors)), standardTheme.FormColors);
-			BoxColors = new ExternalBoxColors(colors.GetValueOrDefault(nameof(ITheme.BoxColors)), standardTheme.BoxColors);
-			GroupBoxColors = new ExternalGroupBoxColors(colors.GetValueOrDefault(nameof(ITheme.GroupBoxColors)), standardTheme.GroupBoxColors);
-			ButtonColors = new ExternalButtonColors(colors.GetValueOrDefault(nameof(ITheme.ButtonColors)), standardTheme.ButtonColors);
-			CheckBoxColors = new ExternalCheckBoxColors(colors.GetValueOrDefault(nameof(ITheme.CheckBoxColors)), standardTheme.CheckBoxColors);
-			RadioButtonColors = new ExternalRadioButtonColors(colors.GetValueOrDefault(nameof(ITheme.RadioButtonColors)), standardTheme.RadioButtonColors);
-			ComboBoxColors = new ExternalComboBoxColors(colors.GetValueOrDefault(nameof(ITheme.ComboBoxColors)), standardTheme.ComboBoxColors);
-			ListBoxColors = new ExternalListBoxColors(colors.GetValueOrDefault(nameof(ITheme.ListBoxColors)), standardTheme.ListBoxColors);
-			TextBoxColors = new ExternalTextBoxColors(colors.GetValueOrDefault(nameof(ITheme.TextBoxColors)), standardTheme.TextBoxColors);
-			RichTextViewColors = new ExternalRichTextViewColors(colors.GetValueOrDefault(nameof(ITheme.RichTextViewColors)), standardTheme.RichTextViewColors);
-			DataGridViewColors = new ExternalDataGridViewColors(colors.GetValueOrDefault(nameof(ITheme.DataGridViewColors)), standardTheme.DataGridViewColors);
-			ScrollBarColors = new ExternalScrollBarColors(colors.GetValueOrDefault(nameof(ITheme.ScrollBarColors)), standardTheme.ScrollBarColors);
-			TabColors = new ExternalTabColors(colors.GetValueOrDefault(nameof(ITheme.TabColors)), standardTheme.TabColors);
-			LabelColors = new ExternalLabelColors(colors.GetValueOrDefault(nameof(ITheme.LabelColors)), standardTheme.LabelColors);
-			SeparatorColors = new ExternalSeparatorColors(colors.GetValueOrDefault(nameof(ITheme.SeparatorColors)), standardTheme.SeparatorColors);
-			ModuleListColors = new ExternalModuleListColors(colors.GetValueOrDefault(nameof(ITheme.ModuleListColors)), standardTheme.ModuleListColors);
-			TrackBarColors = new ExternalTrackBarColors(colors.GetValueOrDefault(nameof(ITheme.TrackBarColors)), standardTheme.TrackBarColors);
-			ProgressBarColors = new ExternalProgressBarColors(colors.GetValueOrDefault(nameof(ITheme.ProgressBarColors)), standardTheme.ProgressBarColors);
-			MenuStripColors = new ExternalMenuStripColors(colors.GetValueOrDefault(nameof(ITheme.MenuStripColors)), standardTheme.MenuStripColors);
-			BreadcrumbColors = new ExternalBreadcrumbColors(colors.GetValueOrDefault(nameof(ITheme.BreadcrumbColors)), standardTheme.BreadcrumbColors);
+			ImageColors = new ExternalImageColors(MakeCaseInsensitive(model.ImageColors), fallbackTheme.ImageColors);
+			FormColors = new ExternalFormColors(colors.GetValueOrDefault(nameof(ITheme.FormColors)), fallbackTheme.FormColors);
+			BoxColors = new ExternalBoxColors(colors.GetValueOrDefault(nameof(ITheme.BoxColors)), fallbackTheme.BoxColors);
+			GroupBoxColors = new ExternalGroupBoxColors(colors.GetValueOrDefault(nameof(ITheme.GroupBoxColors)), fallbackTheme.GroupBoxColors);
+			ButtonColors = new ExternalButtonColors(colors.GetValueOrDefault(nameof(ITheme.ButtonColors)), fallbackTheme.ButtonColors);
+			CheckBoxColors = new ExternalCheckBoxColors(colors.GetValueOrDefault(nameof(ITheme.CheckBoxColors)), fallbackTheme.CheckBoxColors);
+			RadioButtonColors = new ExternalRadioButtonColors(colors.GetValueOrDefault(nameof(ITheme.RadioButtonColors)), fallbackTheme.RadioButtonColors);
+			ComboBoxColors = new ExternalComboBoxColors(colors.GetValueOrDefault(nameof(ITheme.ComboBoxColors)), fallbackTheme.ComboBoxColors);
+			ListBoxColors = new ExternalListBoxColors(colors.GetValueOrDefault(nameof(ITheme.ListBoxColors)), fallbackTheme.ListBoxColors);
+			TextBoxColors = new ExternalTextBoxColors(colors.GetValueOrDefault(nameof(ITheme.TextBoxColors)), fallbackTheme.TextBoxColors);
+			RichTextViewColors = new ExternalRichTextViewColors(colors.GetValueOrDefault(nameof(ITheme.RichTextViewColors)), fallbackTheme.RichTextViewColors);
+			DataGridViewColors = new ExternalDataGridViewColors(colors.GetValueOrDefault(nameof(ITheme.DataGridViewColors)), fallbackTheme.DataGridViewColors);
+			ScrollBarColors = new ExternalScrollBarColors(colors.GetValueOrDefault(nameof(ITheme.ScrollBarColors)), fallbackTheme.ScrollBarColors);
+			TabColors = new ExternalTabColors(colors.GetValueOrDefault(nameof(ITheme.TabColors)), fallbackTheme.TabColors);
+			LabelColors = new ExternalLabelColors(colors.GetValueOrDefault(nameof(ITheme.LabelColors)), fallbackTheme.LabelColors);
+			SeparatorColors = new ExternalSeparatorColors(colors.GetValueOrDefault(nameof(ITheme.SeparatorColors)), fallbackTheme.SeparatorColors);
+			ModuleListColors = new ExternalModuleListColors(colors.GetValueOrDefault(nameof(ITheme.ModuleListColors)), fallbackTheme.ModuleListColors);
+			TrackBarColors = new ExternalTrackBarColors(colors.GetValueOrDefault(nameof(ITheme.TrackBarColors)), fallbackTheme.TrackBarColors);
+			ProgressBarColors = new ExternalProgressBarColors(colors.GetValueOrDefault(nameof(ITheme.ProgressBarColors)), fallbackTheme.ProgressBarColors);
+			MenuStripColors = new ExternalMenuStripColors(colors.GetValueOrDefault(nameof(ITheme.MenuStripColors)), fallbackTheme.MenuStripColors);
+			BreadcrumbColors = new ExternalBreadcrumbColors(colors.GetValueOrDefault(nameof(ITheme.BreadcrumbColors)), fallbackTheme.BreadcrumbColors);
 		}
 
 
@@ -68,8 +71,10 @@ namespace Polycode.NostalgicPlayer.Controls.Theme.External
 		/********************************************************************/
 		public void Dispose()
 		{
-			standardTheme?.Dispose();
-			standardTheme = null;
+			(fallbackTheme as IDisposable)?.Dispose();
+			customFonts?.Dispose();
+			fallbackTheme = null;
+			customFonts = null;
 		}
 
 
@@ -123,7 +128,7 @@ namespace Polycode.NostalgicPlayer.Controls.Theme.External
 		/// Indicate if this theme is internal or external
 		/// </summary>
 		/********************************************************************/
-		public bool IsInternal => false;
+		public bool IsInternal { get; }
 
 
 
@@ -150,7 +155,7 @@ namespace Polycode.NostalgicPlayer.Controls.Theme.External
 		/// Return a collection of standard fonts
 		/// </summary>
 		/********************************************************************/
-		public IFonts StandardFonts => standardTheme.StandardFonts;
+		public IFonts StandardFonts => customFonts ?? fallbackTheme.StandardFonts;
 
 
 

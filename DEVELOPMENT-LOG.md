@@ -49,3 +49,10 @@
 - Moved Open and Save into a top-level Playlists menu and put a single + immediately after the playlist tabs.
 - Added a Windows package script. The ZIP root contains the native NostalgicPlayer.exe, README.txt, and the app directory. The native host launches the managed player and bundled runtime from app.
 - Verified that + adds a tab before the add control and that the packaged executable opens a saved NPML folder tree through Playlists → Open.
+
+## 2026-12-13 · Performance and retro themes
+
+- Buffered 16-bit and 32-bit PCM writes. Tests produced identical 8-bit, 16-bit, and 32-bit bytes before and after the change. For 8,192 samples, 16-bit and 32-bit output use one stream write instead of 8,192. Two local 16 MiB writer runs went from 218 and 107 ms to 50 and 46 ms. This measures the WAV writer rather than the whole export.
+- Playlist folders use indexed lookup and create nested Windows tree rows on expansion. Verified selection includes descendants of collapsed folders and that expansion reveals nested rows.
+- Added Commodore 64, Amiga, and ZX Spectrum palettes with dark and light variants. Moon and sun caption controls keep the active platform palette and save the selected variant immediately. Verified Amiga Light survived a restart after switching from Amiga Dark.
+- Added a repeatable Windows Release build and ZIP validation workflow. The package checks require a native x64 GUI launcher at the ZIP root and keep the runtime and agents in app. AGENTS.md records what to measure and verify before publishing.
