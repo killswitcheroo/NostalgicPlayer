@@ -1,5 +1,7 @@
 using System;
 using System.IO;
+using System.Linq;
+using System.Text.RegularExpressions;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Threading;
@@ -23,7 +25,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Services
 
 		private SoundStream stream;
 
-		internal static void Export(LoaderBase loader, string source, int subSong, ISampleSaverAgent saver, string directory, string name, int? bitrate, bool jointStereo, CancellationToken cancellationToken)
+		internal static void Export(LoaderBase loader, string source, int subSong, ISampleSaverAgent saver, string directory, string name, int? bitrate, bool jointStereo, bool metadataFileName, CancellationToken cancellationToken)
 		{
 			if (!loader.Load(source, out string error))
 				throw new InvalidOperationException(error);
@@ -47,8 +49,9 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Services
 
 					try
 					{
-						output.WriteWave(saver, directory, name, player.StaticModuleInformation.Title,
-							player.StaticModuleInformation.Author, bitrate, jointStereo, cancellationToken);
+						ModuleInfoStatic info = player.StaticModuleInformation;
+						name = GetOutputName(info, name, metadataFileName);
+						output.WriteWave(saver, directory, name, info.Title, info.Author, bitrate, jointStereo, cancellationToken);
 					}
 					finally
 					{
@@ -64,6 +67,56 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Services
 			{
 				loader.Unload();
 			}
+		}
+
+		internal static string GetOutputName(ModuleInfoStatic info, string originalName, bool useMetadata)
+		{
+			string name = originalName;
+			if (useMetadata)
+			{
+				var credits = (info.Instruments?.Select(instrument => instrument.Name) ?? Enumerable.Empty<string>())
+					.Concat(info.Samples?.Select(sample => sample.Name) ?? Enumerable.Empty<string>()).ToArray();
+
+				string artist = info.Author;
+				if (string.IsNullOrWhiteSpace(artist))
+					artist = FindCredit(credits, @"(?:artist|composer|author)\s*[:=]|(?:composed|written|music)\s+by\b\s*[:=]?");
+
+				string title = info.Title;
+				if (string.IsNullOrWhiteSpace(title))
+					title = FindCredit(credits, @"(?:song\s+(?:name|title)|title|track\s+title)\s*[:=]");
+
+				title = string.IsNullOrWhiteSpace(title) ? originalName : title.Trim();
+				name = string.IsNullOrWhiteSpace(artist) ? title : $"{artist.Trim()} - {title}";
+			}
+
+			name ??= string.Empty;
+			foreach (char invalid in Path.GetInvalidFileNameChars())
+				name = name.Replace(invalid, '_');
+
+			name = name.Trim().TrimEnd('.');
+			if (name.Length > 160)
+			{
+				int length = char.IsHighSurrogate(name[159]) ? 159 : 160;
+				name = name[..length].TrimEnd(' ', '.');
+			}
+
+			if (Regex.IsMatch(name, @"\A(?:CON|PRN|AUX|NUL|COM[1-9¹²³]|LPT[1-9¹²³])\s*(?:\.|\z)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant))
+				name = "_" + name;
+
+			return string.IsNullOrWhiteSpace(name) ? "Module" : name;
+		}
+
+		private static string FindCredit(string[] credits, string labelPattern)
+		{
+			foreach (string credit in credits)
+			{
+				Match match = Regex.Match(credit ?? string.Empty, @"\A\s*[#*\-]*\s*(?:" + labelPattern + @")\s*(.+?)\s*\z",
+					RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+				if (match.Success && match.Groups[1].Value.Any(char.IsLetterOrDigit))
+					return match.Groups[1].Value.Trim();
+			}
+
+			return string.Empty;
 		}
 
 		private void WriteWave(ISampleSaverAgent saver, string directory, string name, string title, string author, int? bitrate, bool jointStereo, CancellationToken cancellationToken)

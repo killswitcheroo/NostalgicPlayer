@@ -32,3 +32,8 @@
 ## 2026-12-13 · Drag-and-drop playback
 
 - Replacing the list by dropping audio files or playlists now respects the existing autoplay preference. Autoplay is off by default, so dropped items queue until Play is pressed.
+
+## 2026-12-13 · Metadata filenames
+
+- Added an optional Artist - Song Title naming mode for WAV and MP3. It uses module title and author, including tracker credits that the player already recognizes, and falls back to explicitly labeled credits in instrument or sample names. Missing titles fall back to the original filename.
+- Seven filename checks passed, covering credit extraction, missing metadata, the opt-out, Windows filename safety, and Unicode truncation.

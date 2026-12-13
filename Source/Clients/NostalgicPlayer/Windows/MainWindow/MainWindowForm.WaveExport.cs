@@ -20,7 +20,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 		private ILoaderFactory waveExportLoaderFactory;
 		private CancellationTokenSource waveExportCancellation;
 
-		private bool SelectExportFormat(out int? bitrate, out bool jointStereo)
+		private bool SelectExportFormat(out int? bitrate, out bool jointStereo, out bool metadataFileName)
 		{
 			using var dialog = new Form
 			{
@@ -50,15 +50,19 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 			layout.Controls.Add(rates, 1, 1);
 			layout.Controls.Add(new Label { Text = "MP3 stereo mode", AutoSize = true }, 0, 2);
 			layout.Controls.Add(mode, 1, 2);
+			var useMetadata = new CheckBox { Text = "Use Artist - Song Title for filenames", AutoSize = true };
+			layout.Controls.Add(useMetadata, 0, 3);
+			layout.SetColumnSpan(useMetadata, 2);
 			var next = new Button { Text = "Next", DialogResult = DialogResult.OK };
 			var cancel = new Button { Text = "Cancel", DialogResult = DialogResult.Cancel };
-			layout.Controls.Add(cancel, 0, 3);
-			layout.Controls.Add(next, 1, 3);
+			layout.Controls.Add(cancel, 0, 4);
+			layout.Controls.Add(next, 1, 4);
 			dialog.AcceptButton = next;
 			dialog.CancelButton = cancel;
 			bool confirmed = dialog.ShowDialog(this) == DialogResult.OK;
 			bitrate = format.SelectedIndex == 1 ? (int)rates.SelectedItem : null;
 			jointStereo = mode.SelectedIndex == 1;
+			metadataFileName = useMetadata.Checked;
 			return confirmed;
 		}
 
@@ -87,7 +91,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 				return;
 			}
 
-			if (!SelectExportFormat(out int? bitrate, out bool jointStereo))
+			if (!SelectExportFormat(out int? bitrate, out bool jointStereo, out bool metadataFileName))
 				return;
 
 			string formatName = bitrate.HasValue ? "MP3" : "WAV";
@@ -124,11 +128,8 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 
 							var saver = (ISampleSaverAgent)wave.Agent.CreateInstance(wave.TypeId);
 							string name = Path.GetFileNameWithoutExtension(item.DisplayName);
-							foreach (char invalid in Path.GetInvalidFileNameChars())
-								name = name.Replace(invalid, '_');
-
 							WaveExportOutput.Export(loader, item.Source, subSong, saver, directory,
-								string.IsNullOrWhiteSpace(name) ? "Module" : name, bitrate, jointStereo, cancellation.Token);
+								name, bitrate, jointStereo, metadataFileName, cancellation.Token);
 							count++;
 						}
 						catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
