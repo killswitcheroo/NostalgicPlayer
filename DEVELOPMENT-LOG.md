@@ -28,3 +28,7 @@
 - MP3 uses FFmpeg with libmp3lame on the Windows PATH. WAV still uses the built-in converter. Both keep existing output files.
 - Checked MPEG frame headers for 320 kbps Joint Stereo and 192 kbps Stereo encodes of an AHX test render.
 - Verified end-to-end from the Windows Export button with a synthetic AHX file. The resulting MP3 frame headers confirmed 320 kbps Joint Stereo.
+
+## 2026-12-13 · Drag-and-drop playback
+
+- Replacing the list by dropping audio files or playlists now respects the existing autoplay preference. Autoplay is off by default, so dropped items queue until Play is pressed.
