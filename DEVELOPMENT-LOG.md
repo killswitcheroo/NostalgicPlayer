@@ -87,3 +87,9 @@
 
 - Resolve the export filename and embedded MP3 artist and title from the same metadata. Embedded author and title take precedence, with labeled instrument and sample credits used for missing fields. Missing tags are left blank. Credits are resolved once per track before rendering.
 - The Release build completed with zero warnings and errors. Exported Rob Hubbard - Commando.mp3 from SID and used ffprobe to verify both ID3 values. The published Preview 1 archive predates this change.
+
+## 2026-12-14 · Optional archive metadata for MP3
+
+- A private Demozoo key file enables title searches during MP3 export. TrackerAmp checks artist credits locally against an embedded credit or parent-folder clue, accepts a unique music match, and keeps embedded credits on conflicts. Queries have a five-second timeout and failed or ambiguous lookups fall back to local metadata.
+- Album uses a labeled source credit when available, otherwise a unique Demozoo soundtrack appearance such as a game or demo, or an unambiguous competition. A Demozoo release year goes into the MP3 date tag. See Documentation/TrackerAmp-Demozoo.example.txt for credential setup.
+- Built the Release client with zero warnings and errors. A fixture-backed HTTP test checked game and competition album matching, rejection of duplicate and unrelated records, and service failure. An actual SID-to-MP3 export using fixture metadata passed artist, title, album and date checks with ffprobe. Live authenticated lookup awaits a user-supplied key.

@@ -1,0 +1,6 @@
+# Optional Demozoo metadata lookup
+# Copy this file to %LOCALAPPDATA%\Polycode\NostalgicPlayer\TrackerAmp-Demozoo.txt.
+# Create your own key at https://demozoo.org/account/api_keys/ and put it on a line by itself.
+# With a key configured, MP3 export sends the track title to Demozoo.
+# TrackerAmp checks artist credits locally and skips ambiguous matches.
+# Keep the completed file private.

@@ -25,9 +25,11 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Services
 		private static readonly Guid SidPlayerAgentId = new("278F5859-79FF-49D5-A376-021EADA893E0");
 		private static readonly TimeSpan DefaultSidExportDuration = TimeSpan.FromMinutes(3);
 
+		private sealed record ExportCredits(string Artist, string Title, string Album, string Year);
+
 		private SoundStream stream;
 
-		internal static void Export(LoaderBase loader, string source, int subSong, ISampleSaverAgent saver, string directory, string name, int? bitrate, bool jointStereo, bool metadataFileName, CancellationToken cancellationToken)
+		internal static void Export(LoaderBase loader, string source, int subSong, ISampleSaverAgent saver, string directory, string name, int? bitrate, bool jointStereo, bool metadataFileName, CancellationToken cancellationToken, DemozooMetadataLookup archiveLookup = null)
 		{
 			if (!loader.Load(source, out string error))
 				throw new InvalidOperationException(error);
@@ -52,9 +54,11 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Services
 					try
 					{
 						ModuleInfoStatic info = player.StaticModuleInformation;
-						var (artist, title) = GetExportCredits(info, bitrate.HasValue || metadataFileName);
+						ExportCredits credits = GetExportCredits(info, bitrate.HasValue || metadataFileName, bitrate.HasValue);
+						if (bitrate.HasValue && archiveLookup != null)
+							credits = EnrichCredits(credits, source, name, archiveLookup, cancellationToken);
 						if (bitrate.HasValue || metadataFileName)
-							name = FormatMetadataName(name, artist, title);
+							name = FormatMetadataName(name, credits.Artist, credits.Title);
 						name = SanitizeOutputName(name);
 						int? frameLimit = null;
 						if (loader.PlayerAgentInfo.AgentId == SidPlayerAgentId)
@@ -67,7 +71,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Services
 							frameLimit = (int)Math.Clamp(Math.Ceiling(duration.TotalSeconds * Frequency), 1, MaximumFrames);
 						}
 
-						output.WriteWave(saver, directory, name, title, artist, bitrate, jointStereo, frameLimit, cancellationToken);
+						output.WriteWave(saver, directory, name, credits, bitrate, jointStereo, frameLimit, cancellationToken);
 					}
 					finally
 					{
@@ -85,11 +89,12 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Services
 			}
 		}
 
-		private static (string Artist, string Title) GetExportCredits(ModuleInfoStatic info, bool includeInstrumentCredits)
+		private static ExportCredits GetExportCredits(ModuleInfoStatic info, bool includeInstrumentCredits, bool includeAlbum)
 		{
 			string artist = info.Author?.Trim();
 			string title = info.Title?.Trim();
-			if (includeInstrumentCredits && (string.IsNullOrEmpty(artist) || string.IsNullOrEmpty(title)))
+			string album = null;
+			if (includeInstrumentCredits && (includeAlbum || string.IsNullOrEmpty(artist) || string.IsNullOrEmpty(title)))
 			{
 				string[] credits = (info.Instruments?.Select(instrument => instrument.Name) ?? Enumerable.Empty<string>())
 					.Concat(info.Samples?.Select(sample => sample.Name) ?? Enumerable.Empty<string>()).ToArray();
@@ -99,9 +104,32 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Services
 
 				if (string.IsNullOrEmpty(title))
 					title = FindCredit(credits, @"(?:song\s+(?:name|title)|title|track\s+title)\s*[:=]");
+
+				if (includeAlbum)
+					album = FindCredit(credits, @"(?:album|source\s+game|game|demo|intro|competition|compo)\s*[:=]");
 			}
 
-			return (artist, title);
+			return new ExportCredits(artist, title, album, null);
+		}
+
+		private static ExportCredits EnrichCredits(ExportCredits credits, string source, string originalName, DemozooMetadataLookup lookup, CancellationToken cancellationToken)
+		{
+			string title = string.IsNullOrEmpty(credits.Title) ? originalName : credits.Title;
+			string artistHint = credits.Artist;
+			if (string.IsNullOrEmpty(artistHint) && Path.IsPathFullyQualified(source))
+				artistHint = Path.GetFileName(Path.GetDirectoryName(source));
+
+			var match = lookup.FindTrack(title, artistHint, cancellationToken);
+			if (match.Artist == null)
+				return credits;
+
+			return credits with
+			{
+				Artist = string.IsNullOrEmpty(credits.Artist) ? match.Artist : credits.Artist,
+				Title = title,
+				Album = string.IsNullOrEmpty(credits.Album) ? match.Album : credits.Album,
+				Year = match.Year
+			};
 		}
 
 		private static string FormatMetadataName(string originalName, string artist, string title)
@@ -142,13 +170,13 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Services
 			return string.Empty;
 		}
 
-		private void WriteWave(ISampleSaverAgent saver, string directory, string name, string title, string author, int? bitrate, bool jointStereo, int? frameLimit, CancellationToken cancellationToken)
+		private void WriteWave(ISampleSaverAgent saver, string directory, string name, ExportCredits credits, int? bitrate, bool jointStereo, int? frameLimit, CancellationToken cancellationToken)
 		{
 			string temporaryFile = Path.Combine(directory, $".{Guid.NewGuid():N}.wav.tmp");
 			string encodedFile = temporaryFile + ".mp3";
 			try
 			{
-				var format = new SaveSampleFormatInfo(16, Channels, Frequency, 0, 0, title, author);
+				var format = new SaveSampleFormatInfo(16, Channels, Frequency, 0, 0, credits.Title, credits.Artist);
 				try
 				{
 					if (!saver.InitSaver(format, out string error))
@@ -190,7 +218,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Services
 
 				cancellationToken.ThrowIfCancellationRequested();
 				if (bitrate.HasValue)
-					EncodeMp3(temporaryFile, encodedFile, bitrate.Value, jointStereo, title, author, cancellationToken);
+					EncodeMp3(temporaryFile, encodedFile, bitrate.Value, jointStereo, credits, cancellationToken);
 
 				string extension = bitrate.HasValue ? "mp3" : "wav";
 				string completedFile = bitrate.HasValue ? encodedFile : temporaryFile;
@@ -217,7 +245,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Services
 			}
 		}
 
-		private static void EncodeMp3(string input, string output, int bitrate, bool jointStereo, string title, string artist, CancellationToken cancellationToken)
+		private static void EncodeMp3(string input, string output, int bitrate, bool jointStereo, ExportCredits credits, CancellationToken cancellationToken)
 		{
 			var start = new ProcessStartInfo
 			{
@@ -230,16 +258,13 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Services
 				"-c:a", "libmp3lame", "-b:a", FormattableString.Invariant($"{bitrate}k"), "-joint_stereo", jointStereo ? "1" : "0" })
 				start.ArgumentList.Add(argument);
 
-			if (!string.IsNullOrEmpty(title))
+			foreach (var (tag, value) in new[] { ("title", credits.Title), ("artist", credits.Artist), ("album", credits.Album), ("date", credits.Year) })
 			{
-				start.ArgumentList.Add("-metadata");
-				start.ArgumentList.Add("title=" + title);
-			}
-
-			if (!string.IsNullOrEmpty(artist))
-			{
-				start.ArgumentList.Add("-metadata");
-				start.ArgumentList.Add("artist=" + artist);
+				if (!string.IsNullOrWhiteSpace(value))
+				{
+					start.ArgumentList.Add("-metadata");
+					start.ArgumentList.Add(tag + "=" + value);
+				}
 			}
 
 			start.ArgumentList.Add(output);

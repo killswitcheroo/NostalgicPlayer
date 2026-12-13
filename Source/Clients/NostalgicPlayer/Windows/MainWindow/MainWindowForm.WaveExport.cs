@@ -115,6 +115,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 				var errors = new List<string>();
 				int completed = await Task.Run(() =>
 				{
+					var archiveLookup = bitrate.HasValue ? DemozooMetadataLookup.FromSettings(platformPath.SettingsPath) : null;
 					int count = 0;
 					foreach (var (item, subSong) in inputs)
 					{
@@ -129,7 +130,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 							var saver = (ISampleSaverAgent)wave.Agent.CreateInstance(wave.TypeId);
 							string name = Path.GetFileNameWithoutExtension(item.DisplayName);
 							WaveExportOutput.Export(loader, item.Source, subSong, saver, directory,
-								name, bitrate, jointStereo, metadataFileName, cancellation.Token);
+								name, bitrate, jointStereo, metadataFileName, cancellation.Token, archiveLookup);
 							count++;
 						}
 						catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
