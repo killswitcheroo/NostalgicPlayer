@@ -24,12 +24,20 @@ namespace Polycode.NostalgicPlayer.Controls.Theme
 		/// Constructor
 		/// </summary>
 		/********************************************************************/
-		public StandardFonts(string family = "Microsoft Sans Serif", string monospace = "Lucida Console")
+		public StandardFonts(string family = "Microsoft Sans Serif", string monospace = "Lucida Console",
+			float regularSize = 8.0f, FontFamily privateFamily = null)
 		{
-			regularFont = new Font(family, 8.0f, FontStyle.Regular, GraphicsUnit.Point);
-			monospaceFont = new Font(monospace, 8.0f, FontStyle.Regular, GraphicsUnit.Point);
-			tabFont = new Font(family, 10.0f, FontStyle.Regular, GraphicsUnit.Point);
-			groupFont = new Font(family, 9.0f, FontStyle.Regular, GraphicsUnit.Point);
+			regularFont = MakeFont(family, regularSize);
+			monospaceFont = MakeFont(monospace, regularSize);
+			tabFont = MakeFont(family, Math.Max(10.0f, regularSize));
+			groupFont = MakeFont(family, Math.Max(9.0f, regularSize));
+
+			Font MakeFont(string name, float size)
+			{
+				return privateFamily == null
+					? new Font(name, size, FontStyle.Regular, GraphicsUnit.Point)
+					: new Font(privateFamily, size, FontStyle.Regular, GraphicsUnit.Point);
+			}
 		}
 
 

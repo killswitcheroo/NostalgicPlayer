@@ -56,3 +56,10 @@
 - Playlist folders use indexed lookup and create nested Windows tree rows on expansion. Verified selection includes descendants of collapsed folders and that expansion reveals nested rows.
 - Added Commodore 64, Amiga, and ZX Spectrum palettes with dark and light variants. Moon and sun caption controls keep the active platform palette and save the selected variant immediately. Verified Amiga Light survived a restart after switching from Amiga Dark.
 - Added a repeatable Windows Release build and ZIP validation workflow. The package checks require a native x64 GUI launcher at the ZIP root and keep the runtime and agents in app. AGENTS.md records what to measure and verify before publishing.
+
+## 2026-12-13 · Pixel themes and menu-row mode controls
+
+- Moved moon and sun to the right end of the File, Playlists, Window, and Help row. The mode still applies to the selected platform palette and is saved immediately.
+- Bundled Silkscreen, Pixelify Sans, and VT323 for Commodore 64, Amiga, and ZX Spectrum respectively. The ZIP includes their OFL notices. Fonts are private to the player. Menu widths follow the rendered font.
+- Added original 8×8 character-cell glyphs and violet, cyan, gold, and coral accents to the C64 controls. Images use the existing theme image cache. The tracker display remains future work, with [SIDAMP](https://play.google.com/store/apps/details?id=org.garageapps.android.sidamp&hl=en) as a reference.
+- Verified the native Windows ZIP, bundled fonts and notices, C64 text and glyphs at minimum width, and light/dark switching through the new menu-row icons. Restored the existing theme after the test.

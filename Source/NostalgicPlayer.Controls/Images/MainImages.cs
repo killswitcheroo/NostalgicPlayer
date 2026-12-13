@@ -1,9 +1,10 @@
-﻿/******************************************************************************/
+/******************************************************************************/
 /* This source, or parts thereof, may be used in any software as long the     */
 /* license of NostalgicPlayer is keep. See the LICENSE file for more          */
 /* information.                                                               */
 /******************************************************************************/
 using System.Drawing;
+using Polycode.NostalgicPlayer.Controls.Theme;
 using Polycode.NostalgicPlayer.Controls.Theme.Interfaces;
 
 namespace Polycode.NostalgicPlayer.Controls.Images
@@ -14,6 +15,7 @@ namespace Polycode.NostalgicPlayer.Controls.Images
 	internal class MainImages : ThemedImageBase, IMainImages
 	{
 		private const string Category = "Main";
+		private readonly bool commodoreGlyphs;
 
 		private ImageColorBitmapCache playing;
 
@@ -68,6 +70,7 @@ namespace Polycode.NostalgicPlayer.Controls.Images
 		/********************************************************************/
 		public MainImages(IThemeManager themeManager) : base(themeManager)
 		{
+			commodoreGlyphs = RetroThemes.UsesCommodoreGlyphs(themeManager.CurrentTheme.Id);
 		}
 
 
@@ -241,7 +244,7 @@ namespace Polycode.NostalgicPlayer.Controls.Images
 			get
 			{
 				if (add == null)
-					add = GetSvgBitmap(Category, nameof(IMainImages.Add), CurrentColors.MainColors.AddColor, 20, 20);
+					add = GetMainControlBitmap(nameof(IMainImages.Add), CurrentColors.MainColors.AddColor);
 
 				return add;
 			}
@@ -259,7 +262,7 @@ namespace Polycode.NostalgicPlayer.Controls.Images
 			get
 			{
 				if (remove == null)
-					remove = GetSvgBitmap(Category, nameof(IMainImages.Remove), CurrentColors.MainColors.RemoveColor, 20, 20);
+					remove = GetMainControlBitmap(nameof(IMainImages.Remove), CurrentColors.MainColors.RemoveColor);
 
 				return remove;
 			}
@@ -367,7 +370,7 @@ namespace Polycode.NostalgicPlayer.Controls.Images
 			get
 			{
 				if (disk == null)
-					disk = GetSvgBitmap(Category, nameof(IMainImages.Disk), CurrentColors.MainColors.DiskColor, 20, 20);
+					disk = GetMainControlBitmap(nameof(IMainImages.Disk), CurrentColors.MainColors.DiskColor);
 
 				return disk;
 			}
@@ -385,7 +388,7 @@ namespace Polycode.NostalgicPlayer.Controls.Images
 			get
 			{
 				if (previousModule == null)
-					previousModule = GetSvgBitmap(Category, nameof(IMainImages.PreviousModule), CurrentColors.MainColors.PreviousModuleColor, 20, 20);
+					previousModule = GetMainControlBitmap(nameof(IMainImages.PreviousModule), CurrentColors.MainColors.PreviousModuleColor);
 
 				return previousModule;
 			}
@@ -403,7 +406,7 @@ namespace Polycode.NostalgicPlayer.Controls.Images
 			get
 			{
 				if (nextModule == null)
-					nextModule = GetSvgBitmap(Category, nameof(IMainImages.NextModule), CurrentColors.MainColors.NextModuleColor, 20, 20);
+					nextModule = GetMainControlBitmap(nameof(IMainImages.NextModule), CurrentColors.MainColors.NextModuleColor);
 
 				return nextModule;
 			}
@@ -421,7 +424,7 @@ namespace Polycode.NostalgicPlayer.Controls.Images
 			get
 			{
 				if (previousSong == null)
-					previousSong = GetSvgBitmap(Category, nameof(IMainImages.PreviousSong), CurrentColors.MainColors.PreviousSongColor, 20, 20);
+					previousSong = GetMainControlBitmap(nameof(IMainImages.PreviousSong), CurrentColors.MainColors.PreviousSongColor);
 
 				return previousSong;
 			}
@@ -439,7 +442,7 @@ namespace Polycode.NostalgicPlayer.Controls.Images
 			get
 			{
 				if (nextSong == null)
-					nextSong = GetSvgBitmap(Category, nameof(IMainImages.NextSong), CurrentColors.MainColors.NextSongColor, 20, 20);
+					nextSong = GetMainControlBitmap(nameof(IMainImages.NextSong), CurrentColors.MainColors.NextSongColor);
 
 				return nextSong;
 			}
@@ -457,7 +460,7 @@ namespace Polycode.NostalgicPlayer.Controls.Images
 			get
 			{
 				if (fastRewind == null)
-					fastRewind = GetSvgBitmap(Category, nameof(IMainImages.FastRewind), CurrentColors.MainColors.FastRewindColor, 20, 20);
+					fastRewind = GetMainControlBitmap(nameof(IMainImages.FastRewind), CurrentColors.MainColors.FastRewindColor);
 
 				return fastRewind;
 			}
@@ -475,7 +478,7 @@ namespace Polycode.NostalgicPlayer.Controls.Images
 			get
 			{
 				if (fastForward == null)
-					fastForward = GetSvgBitmap(Category, nameof(IMainImages.FastForward), CurrentColors.MainColors.FastForwardColor, 20, 20);
+					fastForward = GetMainControlBitmap(nameof(IMainImages.FastForward), CurrentColors.MainColors.FastForwardColor);
 
 				return fastForward;
 			}
@@ -493,7 +496,7 @@ namespace Polycode.NostalgicPlayer.Controls.Images
 			get
 			{
 				if (play == null)
-					play = GetSvgBitmap(Category, nameof(IMainImages.Play), CurrentColors.MainColors.PlayColor, 20, 20);
+					play = GetMainControlBitmap(nameof(IMainImages.Play), CurrentColors.MainColors.PlayColor);
 
 				return play;
 			}
@@ -511,7 +514,7 @@ namespace Polycode.NostalgicPlayer.Controls.Images
 			get
 			{
 				if (eject == null)
-					eject = GetSvgBitmap(Category, nameof(IMainImages.Eject), CurrentColors.MainColors.EjectColor, 20, 20);
+					eject = GetMainControlBitmap(nameof(IMainImages.Eject), CurrentColors.MainColors.EjectColor);
 
 				return eject;
 			}
@@ -529,7 +532,7 @@ namespace Polycode.NostalgicPlayer.Controls.Images
 			get
 			{
 				if (pause == null)
-					pause = GetSvgBitmap(Category, nameof(IMainImages.Pause), CurrentColors.MainColors.PauseColor, 20, 20);
+					pause = GetMainControlBitmap(nameof(IMainImages.Pause), CurrentColors.MainColors.PauseColor);
 
 				return pause;
 			}
@@ -815,6 +818,11 @@ namespace Polycode.NostalgicPlayer.Controls.Images
 				diskMenu = new ImageColorBitmapCache(Category, nameof(IMainImages.Disk), 20, 20);
 
 			return diskMenu.GetBitmap(color);
+		}
+		private Bitmap GetMainControlBitmap(string name, Color color)
+		{
+			return (commodoreGlyphs ? CommodoreControlGlyphs.Create(name, color) : null)
+				?? GetSvgBitmap(Category, name, color, 20, 20);
 		}
 	}
 }

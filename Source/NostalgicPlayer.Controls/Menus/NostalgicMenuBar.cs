@@ -60,7 +60,7 @@ namespace Polycode.NostalgicPlayer.Controls.Menus
 
 				if (IsHandleCreated)
 				{
-					menuRenderer.UpdateFont(fontConfiguration);
+					UpdateMenuFont();
 					Invalidate();
 				}
 			}
@@ -78,7 +78,7 @@ namespace Polycode.NostalgicPlayer.Controls.Menus
 			if (DesignerHelper.IsInDesignMode(this))
 				SetTheme(new StandardTheme());
 
-			menuRenderer.UpdateFont(fontConfiguration);
+			UpdateMenuFont();
 
 			base.OnHandleCreated(e);
 		}
@@ -94,9 +94,9 @@ namespace Polycode.NostalgicPlayer.Controls.Menus
 		{
 			menuRenderer.SetTheme(theme);
 
-			ApplyRendererToItems(Items);
+			UpdateMenuFont();
 
-			menuRenderer.UpdateFont(fontConfiguration);
+			ApplyRendererToItems(Items);
 			Invalidate();
 		}
 		#endregion
@@ -128,13 +128,21 @@ namespace Polycode.NostalgicPlayer.Controls.Menus
 		{
 			if (IsHandleCreated)
 			{
-				menuRenderer.UpdateFont(fontConfiguration);
+				UpdateMenuFont();
 				Invalidate();
 			}
 		}
 		#endregion
 
 		#region Private methods
+		private void UpdateMenuFont()
+		{
+			menuRenderer.UpdateFont(fontConfiguration);
+			if (menuRenderer.CurrentFont != null)
+				Font = menuRenderer.CurrentFont;
+		}
+
+
 		/********************************************************************/
 		/// <summary>
 		/// Walk a collection of items and apply the custom renderer to all
@@ -161,6 +169,8 @@ namespace Polycode.NostalgicPlayer.Controls.Menus
 			{
 				ToolStripDropDown dropDown = dropDownItem.DropDown;
 				dropDown.Renderer = menuRenderer;
+				if (menuRenderer.CurrentFont != null)
+					dropDown.Font = menuRenderer.CurrentFont;
 
 				if (hookedDropDowns.Add(dropDown))
 					dropDown.ItemAdded += DropDown_ItemAdded;

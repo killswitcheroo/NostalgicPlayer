@@ -67,6 +67,8 @@ namespace Polycode.NostalgicPlayer.Controls.Menus
 				fontToUse = fonts.RegularFont;
 		}
 
+		internal Font CurrentFont => fontToUse;
+
 		#region Drawing
 		/********************************************************************/
 		/// <summary>

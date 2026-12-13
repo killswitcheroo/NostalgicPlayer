@@ -33,8 +33,6 @@ namespace Polycode.NostalgicPlayer.Controls.Forms
 		private const int ThinBorderThickness = 1;
 		private const int TitleBarPadding = 10;
 		private const int CaptionButtonWidth = 24;
-		private const HT LightThemeHit = (HT)100;
-		private const HT DarkThemeHit = (HT)101;
 		private const int IconPosition = FrameBorderThickness + 3;
 
 		private enum CaptionButton
@@ -42,9 +40,7 @@ namespace Polycode.NostalgicPlayer.Controls.Forms
 			None,
 			Minimize,
 			Maximize,
-			Close,
-			LightTheme,
-			DarkTheme
+			Close
 		}
 
 		private enum CaptionButtonStatus
@@ -552,12 +548,6 @@ namespace Polycode.NostalgicPlayer.Controls.Forms
 		}
 		#endregion
 
-		/// <summary>Show light and dark controls in the title bar.</summary>
-		protected virtual bool ShowThemeCaptionButtons => false;
-
-		/// <summary>Apply the chosen light or dark mode.</summary>
-		protected virtual void SetCaptionThemeMode(bool dark) { }
-
 		#region Private methods
 		/********************************************************************/
 		/// <summary>
@@ -825,17 +815,6 @@ namespace Polycode.NostalgicPlayer.Controls.Forms
 							return HT.CLOSE;
 					}
 
-					if (ShowThemeCaptionButtons)
-					{
-						buttonPosition -= CaptionButtonWidth;
-						if ((x >= buttonPosition) && (x < (buttonPosition + CaptionButtonWidth)))
-							return LightThemeHit;
-
-						buttonPosition -= CaptionButtonWidth;
-						if ((x >= buttonPosition) && (x < (buttonPosition + CaptionButtonWidth)))
-							return DarkThemeHit;
-					}
-
 					status = GetMaximizeCaptionButtonStatus();
 					if (status != CaptionButtonStatus.Hidden)
 					{
@@ -926,8 +905,6 @@ namespace Polycode.NostalgicPlayer.Controls.Forms
 				HT.MINBUTTON => CaptionButton.Minimize,
 				HT.MAXBUTTON => CaptionButton.Maximize,
 				HT.CLOSE => CaptionButton.Close,
-				LightThemeHit => CaptionButton.LightTheme,
-				DarkThemeHit => CaptionButton.DarkTheme,
 				_ => CaptionButton.None
 			};
 
@@ -968,15 +945,6 @@ namespace Polycode.NostalgicPlayer.Controls.Forms
 							handled = true;
 						}
 
-						break;
-					}
-
-					case CaptionButton.LightTheme:
-					case CaptionButton.DarkTheme:
-					{
-						pressButton = CaptionButton.None;
-						SetCaptionThemeMode(hitButton == CaptionButton.DarkTheme);
-						handled = true;
 						break;
 					}
 
@@ -1360,14 +1328,6 @@ namespace Polycode.NostalgicPlayer.Controls.Forms
 
 				CaptionButtonColors captionColors = GetCaptionButtonColors();
 
-				if (ShowThemeCaptionButtons)
-				{
-					right -= CaptionButtonWidth;
-					DrawThemeCaptionButton(g, CaptionButton.LightTheme, right, totalTitleBarHeight, captionColors);
-					right -= CaptionButtonWidth;
-					DrawThemeCaptionButton(g, CaptionButton.DarkTheme, right, totalTitleBarHeight, captionColors);
-				}
-
 				status = GetMaximizeCaptionButtonStatus();
 				if (status != CaptionButtonStatus.Hidden)
 				{
@@ -1384,44 +1344,6 @@ namespace Polycode.NostalgicPlayer.Controls.Forms
 			}
 
 			return right;
-		}
-
-
-
-		private void DrawThemeCaptionButton(Graphics g, CaptionButton button, int x, int titleHeight, CaptionButtonColors captionColors)
-		{
-			if (pressButton == button)
-				DrawCaptionButtonBackground(g, x, titleHeight, captionColors.PressStartColor, captionColors.PressStopColor);
-			else if (hoverButton == button)
-				DrawCaptionButtonBackground(g, x, titleHeight, captionColors.HoverStartColor, captionColors.HoverStopColor);
-
-			int centerX = x + CaptionButtonWidth / 2;
-			int centerY = (titleHeight + 2) / 2;
-			Color ink = colors.ActivatedWindowTitleColor;
-
-			if (button == CaptionButton.DarkTheme)
-			{
-				using var path = new GraphicsPath();
-				path.AddBezier(centerX + 1, centerY - 5, centerX - 7, centerY - 5, centerX - 7, centerY + 6, centerX + 1, centerY + 5);
-				path.AddBezier(centerX + 1, centerY + 5, centerX + 4, centerY + 5, centerX + 5, centerY + 3, centerX + 5, centerY + 1);
-				path.AddBezier(centerX + 5, centerY + 1, centerX - 1, centerY + 4, centerX - 2, centerY - 2, centerX + 1, centerY - 5);
-				path.CloseFigure();
-				using var brush = new SolidBrush(ink);
-				g.FillPath(brush, path);
-			}
-			else
-			{
-				using var pen = new Pen(ink);
-				g.DrawEllipse(pen, centerX - 2, centerY - 2, 4, 4);
-				for (int dx = -1; dx <= 1; dx++)
-				{
-					for (int dy = -1; dy <= 1; dy++)
-					{
-						if (dx != 0 || dy != 0)
-							g.DrawLine(pen, centerX + dx * 4, centerY + dy * 4, centerX + dx * 5, centerY + dy * 5);
-					}
-				}
-			}
 		}
 
 

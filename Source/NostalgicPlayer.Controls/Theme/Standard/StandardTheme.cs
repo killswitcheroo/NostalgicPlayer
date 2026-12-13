@@ -69,6 +69,7 @@ namespace Polycode.NostalgicPlayer.Controls.Theme.Standard
 		/********************************************************************/
 		internal static readonly Guid ThemeId = new("DA6C654D-823C-41AB-AC97-B759943555CF");
 
+		/// <inheritdoc />
 		public Guid Id => ThemeId;
 
 

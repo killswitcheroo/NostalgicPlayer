@@ -54,3 +54,6 @@
 *.xm filter=lfs diff=lfs merge=lfs -text
 *.xmf filter=lfs diff=lfs merge=lfs -text
 *.xpkf filter=lfs diff=lfs merge=lfs -text
+
+# Small open-licensed retro UI fonts ship with the source checkout.
+/Source/NostalgicPlayer.Controls/Theme/RetroFonts/*.ttf -filter -diff -merge -text

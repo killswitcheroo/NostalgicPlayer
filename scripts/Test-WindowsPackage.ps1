@@ -18,7 +18,10 @@ try {
         'NostalgicPlayer.exe',
         'app/NostalgicPlayer.dll', 'app/NostalgicPlayer.deps.json', 'app/NostalgicPlayer.runtimeconfig.json',
         'app/coreclr.dll', 'app/hostfxr.dll', 'app/hostpolicy.dll',
-        'app/DiskSaver.dll', 'app/HivelyTracker.dll', 'app/RiffWave.dll'
+        'app/DiskSaver.dll', 'app/HivelyTracker.dll', 'app/RiffWave.dll',
+        'app/RetroFonts/Silkscreen-Regular.ttf', 'app/RetroFonts/Silkscreen-OFL.txt',
+        'app/RetroFonts/PixelifySans.ttf', 'app/RetroFonts/PixelifySans-OFL.txt',
+        'app/RetroFonts/VT323-Regular.ttf', 'app/RetroFonts/VT323-OFL.txt'
     )
     foreach ($name in $required) {
         if (!$entries.ContainsKey($name) -or $entries[$name].Length -eq 0) {
