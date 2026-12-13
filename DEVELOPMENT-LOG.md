@@ -76,3 +76,9 @@
 - Renamed the Windows launcher, product metadata and visible app name to TrackerAmp. The managed assembly and settings directory retain their existing names for compatibility.
 - Built the self-contained Windows x64 ZIP and verified the native launcher, ZIP layout, runtime and bundled agents. This naming change adds no work to playback or export loops.
 - Ran a smoke harness against the packaged player. A synthetic AHX and Space Traveller 2 (MOD) exported to valid WAV with non-silent PCM. Rob Hubbard’s Commando (SID, from HVSC) rendered 49,152 non-silent PCM frames through the player mixer. Both SID export attempts timed out, so SID WAV export remains unverified. The launcher process started, but the hidden smoke run did not verify the desktop window or graceful shutdown.
+
+## 2026-12-13 · SID export and MP3 filenames
+
+- Bound SID export by rendered PCM frames using the selected subtune's known length, or three minutes when a length is unavailable. The exporter identifies the dynamically loaded SID engine by its stable agent ID. The loop retains its existing block size, and the final read uses only the remaining frames.
+- MP3 exports use Artist - Song name when embedded or instrument/sample credits identify the artist. WAV keeps its own opt-in naming checkbox. Archive lookups remain planned.
+- Verified the self-contained Windows x64 package. Opened its root TrackerAmp.exe, exported one WAV from Rob Hubbard’s Commando SID through the desktop UI, dismissed the success dialog, and closed using the window X. The fallback WAV was 180 seconds of non-silent stereo 16-bit PCM at 44.1 kHz. A separate three-second song-length fixture produced a matching WAV and a 320 kbps Rob Hubbard - Commando.mp3. The known-length export took about 16 seconds including harness startup.

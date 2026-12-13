@@ -22,6 +22,8 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Services
 		private const int Channels = 2;
 		private const int FramesPerBuffer = 4096;
 		private const int MaximumFrames = Frequency * 60 * 30;
+		private static readonly Guid SidPlayerAgentId = new("278F5859-79FF-49D5-A376-021EADA893E0");
+		private static readonly TimeSpan DefaultSidExportDuration = TimeSpan.FromMinutes(3);
 
 		private SoundStream stream;
 
@@ -50,8 +52,19 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Services
 					try
 					{
 						ModuleInfoStatic info = player.StaticModuleInformation;
-						name = GetOutputName(info, name, metadataFileName);
-						output.WriteWave(saver, directory, name, info.Title, info.Author, bitrate, jointStereo, cancellationToken);
+						name = GetOutputName(info, name, bitrate.HasValue || metadataFileName);
+						int? frameLimit = null;
+						if (loader.PlayerAgentInfo.AgentId == SidPlayerAgentId)
+						{
+							// SID tunes can loop indefinitely. Use the selected subtune length when available.
+							TimeSpan duration = player.PlayingModuleInformation.DurationInfo?.TotalTime ?? TimeSpan.Zero;
+							if (duration <= TimeSpan.Zero)
+								duration = DefaultSidExportDuration;
+
+							frameLimit = (int)Math.Clamp(Math.Ceiling(duration.TotalSeconds * Frequency), 1, MaximumFrames);
+						}
+
+						output.WriteWave(saver, directory, name, info.Title, info.Author, bitrate, jointStereo, frameLimit, cancellationToken);
 					}
 					finally
 					{
@@ -119,7 +132,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Services
 			return string.Empty;
 		}
 
-		private void WriteWave(ISampleSaverAgent saver, string directory, string name, string title, string author, int? bitrate, bool jointStereo, CancellationToken cancellationToken)
+		private void WriteWave(ISampleSaverAgent saver, string directory, string name, string title, string author, int? bitrate, bool jointStereo, int? frameLimit, CancellationToken cancellationToken)
 		{
 			string temporaryFile = Path.Combine(directory, $".{Guid.NewGuid():N}.wav.tmp");
 			string encodedFile = temporaryFile + ".mp3";
@@ -139,7 +152,8 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Services
 					do
 					{
 						cancellationToken.ThrowIfCancellationRequested();
-						int frames = stream.Read(buffer, 0, FramesPerBuffer);
+						int framesToRead = frameLimit.HasValue ? Math.Min(FramesPerBuffer, frameLimit.Value - totalFrames) : FramesPerBuffer;
+						int frames = stream.Read(buffer, 0, framesToRead);
 						if (frames == 0)
 						{
 							if (stream.HasEndReached && totalFrames > 0)
@@ -153,9 +167,9 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Services
 						saver.SaveData(file, samples, sampleCount);
 						totalFrames += frames;
 
-						if (totalFrames >= MaximumFrames && !stream.HasEndReached)
+						if (!frameLimit.HasValue && totalFrames >= MaximumFrames && !stream.HasEndReached)
 							throw new InvalidOperationException("The module did not end within 30 minutes of audio.");
-					} while (!stream.HasEndReached);
+					} while (!stream.HasEndReached && totalFrames < (frameLimit ?? MaximumFrames));
 
 					saver.SaveTail(file);
 				}

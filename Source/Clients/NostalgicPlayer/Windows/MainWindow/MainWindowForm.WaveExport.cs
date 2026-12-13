@@ -50,7 +50,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 			layout.Controls.Add(rates, 1, 1);
 			layout.Controls.Add(new Label { Text = "MP3 stereo mode", AutoSize = true }, 0, 2);
 			layout.Controls.Add(mode, 1, 2);
-			var useMetadata = new CheckBox { Text = "Use Artist - Song Title for filenames", AutoSize = true };
+			var useMetadata = new CheckBox { Text = "Use Artist - Song name for WAV filenames", AutoSize = true };
 			layout.Controls.Add(useMetadata, 0, 3);
 			layout.SetColumnSpan(useMetadata, 2);
 			var next = new Button { Text = "Next", DialogResult = DialogResult.OK };
