@@ -5,8 +5,8 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 using System.Windows.Forms;
-using Polycode.NostalgicPlayer.Controls.Buttons;
 using Polycode.NostalgicPlayer.Controls.Containers;
+using Polycode.NostalgicPlayer.Controls.Menus;
 using Polycode.NostalgicPlayer.Controls.Theme.Interfaces;
 using Polycode.NostalgicPlayer.Logic.Containers;
 using Polycode.NostalgicPlayer.Logic.Playlists;
@@ -20,53 +20,46 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 
 		private NostalgicTab playlistTabs;
 		private NostalgicTabPage activePlaylistTab;
+		private NostalgicTabPage addPlaylistTab;
 		private SplitContainer playlistSplit;
 		private TreeView playlistTree;
 		private bool treeUpdatePending;
 		private int nextPlaylistNumber = 2;
-		private bool restoringPlaylistTabs;
+		private bool updatingPlaylistTabs;
 
 		private string PlaylistWorkspacePath => Path.Combine(platformPath.SettingsPath, "PlaylistTabs.json");
 
 		private void InitializePlaylistTabs(ITheme theme)
 		{
-			var container = new TableLayoutPanel
+			var playlistsMenu = new NostalgicToolStripMenuItem("&Playlists");
+			var open = new NostalgicToolStripMenuItem("&Open…");
+			var save = new NostalgicToolStripMenuItem("&Save…");
+			open.Click += (_, _) => OpenPlaylistTab();
+			save.Click += DiskMenu_SaveList;
+			playlistsMenu.DropDownItems.AddRange([open, save]);
+			menuBar.Items.Insert(1, playlistsMenu);
+
+			var container = new Panel
 			{
 				Name = "playlistWorkspace",
 				Bounds = moduleList.Bounds,
-				Anchor = moduleList.Anchor,
-				ColumnCount = 1,
-				RowCount = 2,
-				Margin = Padding.Empty
+				Anchor = moduleList.Anchor
 			};
-			container.RowStyles.Add(new RowStyle(SizeType.Absolute, 26));
-			container.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-			container.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-
-			var commands = new FlowLayoutPanel { Dock = DockStyle.Fill, Margin = Padding.Empty, WrapContents = false };
-			var add = new NostalgicButton { Text = "+ Tab", AutoSize = true, AccessibleName = "New playlist tab", Margin = new Padding(0, 0, 4, 0) };
-			var open = new NostalgicButton { Text = "Open", AutoSize = true, AccessibleName = "Open playlist in new tab", Margin = new Padding(0, 0, 4, 0) };
-			var save = new NostalgicButton { Text = "Save", AutoSize = true, AccessibleName = "Save current playlist", Margin = new Padding(0, 0, 4, 0) };
-			add.Click += (_, _) => AddPlaylistTab($"Playlist {nextPlaylistNumber++}", []);
-			open.Click += (_, _) => OpenPlaylistTab();
-			save.Click += DiskMenu_SaveList;
-			add.SetTheme(theme);
-			open.SetTheme(theme);
-			save.SetTheme(theme);
-			commands.Controls.AddRange([add, open, save]);
-			container.Controls.Add(commands, 0, 0);
 
 			playlistTabs = new NostalgicTab { Dock = DockStyle.Fill, Margin = Padding.Empty, AccessibleName = "Playlists" };
 			playlistTabs.SetTheme(theme);
 			playlistTabs.BeginInit();
 			playlistTabs.Pages.Add(new NostalgicTabPage { Text = "Playlist", Tag = Array.Empty<ModuleListListItem>() });
+			addPlaylistTab = new NostalgicTabPage { Text = "+", AccessibleName = "New playlist tab", ToolTipText = "New playlist tab" };
+			playlistTabs.ShowToolTips = true;
+			playlistTabs.Pages.Add(addPlaylistTab);
 			playlistTabs.EndInit();
-			container.Controls.Add(playlistTabs, 0, 1);
+			container.Controls.Add(playlistTabs);
 
 			var menu = new ContextMenuStrip();
 			menu.Items.Add("Rename tab…", null, (_, _) => RenamePlaylistTab());
 			menu.Items.Add("Close tab", null, (_, _) => ClosePlaylistTab());
-			menu.Opening += (_, _) => menu.Items[1].Enabled = playlistTabs.Pages.Count > 1;
+			menu.Opening += (_, _) => menu.Items[1].Enabled = playlistTabs.Pages.Count > 2;
 			playlistTabs.ContextMenuStrip = menu;
 
 			playlistSplit = new SplitContainer
@@ -112,20 +105,36 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 			playlistTabs.SelectedIndexChanged += (_, _) => SwitchPlaylistTab();
 			Controls.Add(container);
 			moduleList.Items.Changed += (_, _) => QueuePlaylistTreeUpdate();
-			MinimumSize = new Size(Math.Max(MinimumSize.Width, 500), MinimumSize.Height + 50);
+			MinimumSize = new Size(Math.Max(MinimumSize.Width, 500), MinimumSize.Height + 24);
 		}
 
 		private void AddPlaylistTab(string name, ModuleListListItem[] items)
 		{
 			var page = new NostalgicTabPage { Text = name, Tag = items };
-			playlistTabs.Pages.Add(page);
-			playlistTabs.SelectedTab = page;
+			updatingPlaylistTabs = true;
+			try
+			{
+				playlistTabs.Pages.Insert(playlistTabs.Pages.Count - 1, page);
+				playlistTabs.SelectedTab = page;
+			}
+			finally
+			{
+				updatingPlaylistTabs = false;
+			}
+
+			SwitchPlaylistTab();
 		}
 
 		private void SwitchPlaylistTab()
 		{
-			if (restoringPlaylistTabs || playlistTabs.SelectedTab is not NostalgicTabPage page || page == activePlaylistTab)
+			if (updatingPlaylistTabs || playlistTabs.SelectedTab is not NostalgicTabPage page || page == activePlaylistTab)
 				return;
+
+			if (page == addPlaylistTab)
+			{
+				AddPlaylistTab($"Playlist {nextPlaylistNumber++}", []);
+				return;
+			}
 
 			searchPopupControl.Visible = false;
 			moduleHandler.FreeExtraModules();
@@ -189,7 +198,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 
 		private void ClosePlaylistTab()
 		{
-			if (activePlaylistTab == null || playlistTabs.Pages.Count < 2)
+			if (activePlaylistTab == null || playlistTabs.Pages.Count < 3)
 				return;
 
 			if (moduleList.Items.Count > 0 && MessageBox.Show(this, "Close this tab? Save the playlist first if you want to keep its current contents.",
@@ -312,7 +321,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 					Tag = tab.Items.Select(listItemMapper.Convert).ToArray()
 				}).ToArray();
 
-				restoringPlaylistTabs = true;
+				updatingPlaylistTabs = true;
 				try
 				{
 					activePlaylistTab.Controls.Remove(playlistSplit);
@@ -320,13 +329,13 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 					activePlaylistTab.Dispose();
 					activePlaylistTab = null;
 					foreach (NostalgicTabPage page in pages)
-						playlistTabs.Pages.Add(page);
+						playlistTabs.Pages.Insert(playlistTabs.Pages.Count - 1, page);
 					playlistTabs.SelectedIndex = Math.Clamp(workspace.SelectedIndex, 0, pages.Length - 1);
 					nextPlaylistNumber = pages.Length + 1;
 				}
 				finally
 				{
-					restoringPlaylistTabs = false;
+					updatingPlaylistTabs = false;
 				}
 
 				SwitchPlaylistTab();
@@ -350,7 +359,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 					return;
 				}
 
-				var tabs = playlistTabs.Pages.Select(page => new PlaylistTabSnapshot(page.Text,
+				var tabs = playlistTabs.Pages.Where(page => page != addPlaylistTab).Select(page => new PlaylistTabSnapshot(page.Text,
 					(page == activePlaylistTab ? moduleList.Items.ToArray() : (ModuleListListItem[])page.Tag)
 					.Select(listItemMapper.Convert).ToArray())).ToArray();
 				if (tabs.Length == 1 && tabs[0].Name == "Playlist")
