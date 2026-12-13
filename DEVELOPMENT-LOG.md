@@ -82,3 +82,8 @@
 - Bound SID export by rendered PCM frames using the selected subtune's known length, or three minutes when a length is unavailable. The exporter identifies the dynamically loaded SID engine by its stable agent ID. The loop retains its existing block size, and the final read uses only the remaining frames.
 - MP3 exports use Artist - Song name when embedded or instrument/sample credits identify the artist. WAV keeps its own opt-in naming checkbox. Archive lookups remain planned.
 - Verified the self-contained Windows x64 package. Opened its root TrackerAmp.exe, exported one WAV from Rob Hubbard’s Commando SID through the desktop UI, dismissed the success dialog, and closed using the window X. The fallback WAV was 180 seconds of non-silent stereo 16-bit PCM at 44.1 kHz. A separate three-second song-length fixture produced a matching WAV and a 320 kbps Rob Hubbard - Commando.mp3. The known-length export took about 16 seconds including harness startup.
+
+## 2026-12-14 · MP3 artist and title tags
+
+- Resolve the export filename and embedded MP3 artist and title from the same metadata. Embedded author and title take precedence, with labeled instrument and sample credits used for missing fields. Missing tags are left blank. Credits are resolved once per track before rendering.
+- The Release build completed with zero warnings and errors. Exported Rob Hubbard - Commando.mp3 from SID and used ffprobe to verify both ID3 values. The published Preview 1 archive predates this change.

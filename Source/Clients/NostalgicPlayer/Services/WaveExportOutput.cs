@@ -52,7 +52,10 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Services
 					try
 					{
 						ModuleInfoStatic info = player.StaticModuleInformation;
-						name = GetOutputName(info, name, bitrate.HasValue || metadataFileName);
+						var (artist, title) = GetExportCredits(info, bitrate.HasValue || metadataFileName);
+						if (bitrate.HasValue || metadataFileName)
+							name = FormatMetadataName(name, artist, title);
+						name = SanitizeOutputName(name);
 						int? frameLimit = null;
 						if (loader.PlayerAgentInfo.AgentId == SidPlayerAgentId)
 						{
@@ -64,7 +67,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Services
 							frameLimit = (int)Math.Clamp(Math.Ceiling(duration.TotalSeconds * Frequency), 1, MaximumFrames);
 						}
 
-						output.WriteWave(saver, directory, name, info.Title, info.Author, bitrate, jointStereo, frameLimit, cancellationToken);
+						output.WriteWave(saver, directory, name, title, artist, bitrate, jointStereo, frameLimit, cancellationToken);
 					}
 					finally
 					{
@@ -82,26 +85,33 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Services
 			}
 		}
 
-		internal static string GetOutputName(ModuleInfoStatic info, string originalName, bool useMetadata)
+		private static (string Artist, string Title) GetExportCredits(ModuleInfoStatic info, bool includeInstrumentCredits)
 		{
-			string name = originalName;
-			if (useMetadata)
+			string artist = info.Author?.Trim();
+			string title = info.Title?.Trim();
+			if (includeInstrumentCredits && (string.IsNullOrEmpty(artist) || string.IsNullOrEmpty(title)))
 			{
-				var credits = (info.Instruments?.Select(instrument => instrument.Name) ?? Enumerable.Empty<string>())
+				string[] credits = (info.Instruments?.Select(instrument => instrument.Name) ?? Enumerable.Empty<string>())
 					.Concat(info.Samples?.Select(sample => sample.Name) ?? Enumerable.Empty<string>()).ToArray();
 
-				string artist = info.Author;
-				if (string.IsNullOrWhiteSpace(artist))
+				if (string.IsNullOrEmpty(artist))
 					artist = FindCredit(credits, @"(?:artist|composer|author)\s*[:=]|(?:composed|written|music)\s+by\b\s*[:=]?");
 
-				string title = info.Title;
-				if (string.IsNullOrWhiteSpace(title))
+				if (string.IsNullOrEmpty(title))
 					title = FindCredit(credits, @"(?:song\s+(?:name|title)|title|track\s+title)\s*[:=]");
-
-				title = string.IsNullOrWhiteSpace(title) ? originalName : title.Trim();
-				name = string.IsNullOrWhiteSpace(artist) ? title : $"{artist.Trim()} - {title}";
 			}
 
+			return (artist, title);
+		}
+
+		private static string FormatMetadataName(string originalName, string artist, string title)
+		{
+			string displayTitle = string.IsNullOrEmpty(title) ? originalName : title;
+			return string.IsNullOrEmpty(artist) ? displayTitle : $"{artist} - {displayTitle}";
+		}
+
+		private static string SanitizeOutputName(string name)
+		{
 			name ??= string.Empty;
 			foreach (char invalid in Path.GetInvalidFileNameChars())
 				name = name.Replace(invalid, '_');
@@ -180,7 +190,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Services
 
 				cancellationToken.ThrowIfCancellationRequested();
 				if (bitrate.HasValue)
-					EncodeMp3(temporaryFile, encodedFile, bitrate.Value, jointStereo, cancellationToken);
+					EncodeMp3(temporaryFile, encodedFile, bitrate.Value, jointStereo, title, author, cancellationToken);
 
 				string extension = bitrate.HasValue ? "mp3" : "wav";
 				string completedFile = bitrate.HasValue ? encodedFile : temporaryFile;
@@ -207,7 +217,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Services
 			}
 		}
 
-		private static void EncodeMp3(string input, string output, int bitrate, bool jointStereo, CancellationToken cancellationToken)
+		private static void EncodeMp3(string input, string output, int bitrate, bool jointStereo, string title, string artist, CancellationToken cancellationToken)
 		{
 			var start = new ProcessStartInfo
 			{
@@ -217,8 +227,22 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Services
 				RedirectStandardError = true
 			};
 			foreach (string argument in new[] { "-nostdin", "-hide_banner", "-loglevel", "error", "-n", "-i", input,
-				"-c:a", "libmp3lame", "-b:a", FormattableString.Invariant($"{bitrate}k"), "-joint_stereo", jointStereo ? "1" : "0", output })
+				"-c:a", "libmp3lame", "-b:a", FormattableString.Invariant($"{bitrate}k"), "-joint_stereo", jointStereo ? "1" : "0" })
 				start.ArgumentList.Add(argument);
+
+			if (!string.IsNullOrEmpty(title))
+			{
+				start.ArgumentList.Add("-metadata");
+				start.ArgumentList.Add("title=" + title);
+			}
+
+			if (!string.IsNullOrEmpty(artist))
+			{
+				start.ArgumentList.Add("-metadata");
+				start.ArgumentList.Add("artist=" + artist);
+			}
+
+			start.ArgumentList.Add(output);
 
 			using var process = new Process { StartInfo = start };
 			try
