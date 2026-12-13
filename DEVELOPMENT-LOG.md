@@ -13,3 +13,4 @@
 - Built a self-contained Windows x64 package with .NET 11.
 - Started and closed the player successfully with no Themes directory. Custom themes are now optional at startup.
 - Exported a test module to 16-bit stereo PCM WAV at 44.1 kHz. The resulting 1,354,796-byte file had a matching RIFF length after the player closed with exit code 0.
+- Opened the Disk Saver settings panel from Window → Agent settings → Disk Saver in the standalone player.
