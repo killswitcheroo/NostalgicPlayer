@@ -30,7 +30,7 @@ Copy-Item -LiteralPath (Join-Path $PSScriptRoot '../LICENSE') -Destination $app 
 if ($LASTEXITCODE) { throw 'Failed to generate the native Windows app host.' }
 
 @"
-Extract the whole ZIP, then run NostalgicPlayer.exe.
+Extract the whole ZIP, then run TrackerAmp.exe.
 Keep the app folder beside the executable. It contains the bundled .NET runtime and player components.
 MP3 export uses FFmpeg with libmp3lame on the Windows PATH.
 "@ | Set-Content -LiteralPath (Join-Path $package 'README.txt') -Encoding utf8

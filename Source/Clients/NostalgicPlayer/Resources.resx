@@ -96,7 +96,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to About NostalgicPlayer.
+        ///   Looks up a localized string similar to About TrackerAmp.
         /// </summary>
         internal static string IDS_ABOUT_TITLE {
             get {
@@ -1455,7 +1455,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to About NostalgicPlayer….
+        ///   Looks up a localized string similar to About TrackerAmp….
         /// </summary>
         internal static string IDS_MENU_HELP_ABOUT {
             get {
@@ -2301,7 +2301,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Congratulations! A new version of NostalgicPlayer has been installed. See below
+        ///   Looks up a localized string similar to Congratulations! A new version of TrackerAmp has been installed. See below
         ///what has changed since your previous version..
         /// </summary>
         internal static string IDS_NEWVERSION_MESSAGE {
@@ -2625,7 +2625,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer {
 {0}</value>
   </data>
   <data name="IDS_ERR_NOOUTPUTAGENT" xml:space="preserve">
-    <value>There doesn't exist any output agent, so NostalgicPlayer can't play anything</value>
+    <value>There doesn't exist any output agent, so TrackerAmp can't play anything</value>
   </data>
   <data name="IDS_ERR_PLAYER_FAILED" xml:space="preserve">
     <value>Player {0} failed while playing the module.
@@ -2711,7 +2711,7 @@ Do you want to continue?</value>
     <value>Help</value>
   </data>
   <data name="IDS_MAIN_TITLE" xml:space="preserve">
-    <value>NostalgicPlayer</value>
+    <value>TrackerAmp</value>
   </data>
   <data name="IDS_MENU_FILE" xml:space="preserve">
     <value>File</value>
@@ -2729,7 +2729,7 @@ Do you want to continue?</value>
     <value>Help</value>
   </data>
   <data name="IDS_MENU_HELP_ABOUT" xml:space="preserve">
-    <value>About NostalgicPlayer…</value>
+    <value>About TrackerAmp…</value>
   </data>
   <data name="IDS_MENU_HELP_HELP" xml:space="preserve">
     <value>Help…</value>
@@ -2819,7 +2819,7 @@ Do you want to continue?</value>
     <value>Unknown</value>
   </data>
   <data name="IDS_NEWVERSION_MESSAGE" xml:space="preserve">
-    <value>Congratulations! A new version of NostalgicPlayer has been installed. See below
+    <value>Congratulations! A new version of TrackerAmp has been installed. See below
 what has changed since your previous version.</value>
   </data>
   <data name="IDS_NEWVERSION_TITLE" xml:space="preserve">
@@ -3479,7 +3479,7 @@ This will delete the local database file and clear all data from memory.</value>
     <value>Favorites only</value>
   </data>
   <data name="IDS_SMTC_APP_MEDIA_ID" xml:space="preserve">
-    <value>NostalgicPlayer</value>
+    <value>TrackerAmp</value>
   </data>
   <data name="IDS_SMTC_UNKNOWN_TITLE" xml:space="preserve">
     <value>Unknown</value>

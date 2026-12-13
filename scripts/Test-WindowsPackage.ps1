@@ -9,13 +9,13 @@ try {
         $name = $entry.FullName -replace '^\./', ''
         $entries[$name] = $entry
 
-        if ($entry.Name -and $name -notin @('NostalgicPlayer.exe', 'README.txt') -and !$name.StartsWith('app/', [StringComparison]::Ordinal)) {
+        if ($entry.Name -and $name -notin @('TrackerAmp.exe', 'README.txt') -and !$name.StartsWith('app/', [StringComparison]::Ordinal)) {
             throw "Unexpected file at the top level of the package: $name"
         }
     }
 
     $required = @(
-        'NostalgicPlayer.exe',
+        'TrackerAmp.exe',
         'app/NostalgicPlayer.dll', 'app/NostalgicPlayer.deps.json', 'app/NostalgicPlayer.runtimeconfig.json',
         'app/coreclr.dll', 'app/hostfxr.dll', 'app/hostpolicy.dll',
         'app/DiskSaver.dll', 'app/HivelyTracker.dll', 'app/RiffWave.dll',
@@ -30,7 +30,7 @@ try {
     }
 
     $image = [IO.MemoryStream]::new()
-    $stream = $entries['NostalgicPlayer.exe'].Open()
+    $stream = $entries['TrackerAmp.exe'].Open()
     try {
         $stream.CopyTo($image)
         $image.Position = 0
@@ -39,7 +39,7 @@ try {
             $headers = $reader.PEHeaders
             if ($headers.CoffHeader.Machine -ne 'Amd64' -or
                 $headers.PEHeader.Subsystem -ne 'WindowsGui' -or $null -ne $headers.CorHeader) {
-                throw 'NostalgicPlayer.exe must be a native Windows x64 GUI app host.'
+                throw 'TrackerAmp.exe must be a native Windows x64 GUI app host.'
             }
         }
         finally { $reader.Dispose() }

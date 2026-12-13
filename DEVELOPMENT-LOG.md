@@ -70,3 +70,9 @@
 - Metadata lookup will use filenames and folder names as clues for artist, track title, competition, and source game alongside embedded credits and corroborating archive records.
 - The Album field can use the verified source game title, demo or intro title, or competition name, as appropriate to the track's release.
 - File organization will be opt-in and will preserve original module filenames. These metadata and organizer changes are planned.
+
+## 2026-12-13 · TrackerAmp Windows Preview 1
+
+- Renamed the Windows launcher, product metadata and visible app name to TrackerAmp. The managed assembly and settings directory retain their existing names for compatibility.
+- Built the self-contained Windows x64 ZIP and verified the native launcher, ZIP layout, runtime and bundled agents. This naming change adds no work to playback or export loops.
+- Ran a smoke harness against the packaged player. A synthetic AHX and Space Traveller 2 (MOD) exported to valid WAV with non-silent PCM. Rob Hubbard’s Commando (SID, from HVSC) rendered 49,152 non-silent PCM frames through the player mixer. Both SID export attempts timed out, so SID WAV export remains unverified. The launcher process started, but the hidden smoke run did not verify the desktop window or graceful shutdown.

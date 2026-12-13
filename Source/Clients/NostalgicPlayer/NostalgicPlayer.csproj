@@ -8,7 +8,8 @@
     <RootNamespace>Polycode.NostalgicPlayer.Client.GuiPlayer</RootNamespace>
     <GenerateDocumentationFile>True</GenerateDocumentationFile>
     <SelfContained>false</SelfContained>
-    <Title>NostalgicPlayer</Title>
+    <Title>TrackerAmp</Title>
+    <Product>TrackerAmp</Product>
     <Authors>Thomas Neumann</Authors>
     <Company>Polycode</Company>
     <Description>Music player with an user interface</Description>
