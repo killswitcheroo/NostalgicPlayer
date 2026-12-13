@@ -43,3 +43,9 @@
 - Added separate playlist tabs with New, Open, Save, and tab rename and close commands. Tabs are restored at startup when Remember list is enabled. Switching tabs stops the old playlist's playback.
 - Importing a directory records the selected root and its relative subfolders. The folder tree can select tracks or a subtree. Grouped playlists use NPML v2; flat playlists still use NPML v1.
 - Verified both NPML versions in a round-trip test. In the Windows UI, imported an AHX tree through Add directory, saved it, and reopened it in a separate tab with folders intact and playback stopped.
+
+## 2026-12-13 · Playlist controls and Windows package layout
+
+- Moved Open and Save into a top-level Playlists menu and put a single + immediately after the playlist tabs.
+- Added a Windows package script. The ZIP root contains the native NostalgicPlayer.exe, README.txt, and the app directory. The native host launches the managed player and bundled runtime from app.
+- Verified that + adds a tab before the add control and that the packaged executable opens a saved NPML folder tree through Playlists → Open.
