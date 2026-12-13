@@ -3728,7 +3728,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 			toolTip.SetToolTip(moveModulesDownButton, Resources.IDS_TIP_MAIN_DOWN);
 			toolTip.SetToolTip(listButton, Resources.IDS_TIP_MAIN_LIST);
 			toolTip.SetToolTip(diskButton, Resources.IDS_TIP_MAIN_DISK);
-			toolTip.SetToolTip(exportWaveButton, "Export selected modules to WAV, or export the whole playlist when nothing is selected");
+			toolTip.SetToolTip(exportWaveButton, "Export selected modules to WAV or MP3, or export the whole playlist when nothing is selected");
 
 			toolTip.SetToolTip(timeLabel, Resources.IDS_TIP_MAIN_TIME);
 			toolTip.SetToolTip(totalLabel, Resources.IDS_TIP_MAIN_TOTAL);
