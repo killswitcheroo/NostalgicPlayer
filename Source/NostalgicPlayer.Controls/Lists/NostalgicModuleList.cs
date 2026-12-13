@@ -1,4 +1,4 @@
-﻿/******************************************************************************/
+/******************************************************************************/
 /* This source, or parts thereof, may be used in any software as long the     */
 /* license of NostalgicPlayer is keep. See the LICENSE file for more          */
 /* information.                                                               */
@@ -53,6 +53,9 @@ namespace Polycode.NostalgicPlayer.Controls.Lists
 			/// </summary>
 			/********************************************************************/
 			public int Count => collection.Count;
+
+			/// <summary>Changes when playlist contents or ordering change.</summary>
+			public event EventHandler Changed;
 
 
 
@@ -193,6 +196,7 @@ namespace Polycode.NostalgicPlayer.Controls.Lists
 			public void Clear()
 			{
 				collection.Clear();
+				Changed?.Invoke(this, EventArgs.Empty);
 
 				listItemsControl.ClearSelectionLists(-1);
 				owner.FixScrollbar();
@@ -263,6 +267,7 @@ namespace Polycode.NostalgicPlayer.Controls.Lists
 			/********************************************************************/
 			private void InvalidateIfNeeded(int index)
 			{
+				Changed?.Invoke(this, EventArgs.Empty);
 				owner.FixScrollbar();
 
 				if (owner.IsItemVisible(index))
@@ -279,6 +284,7 @@ namespace Polycode.NostalgicPlayer.Controls.Lists
 			/********************************************************************/
 			private void InvalidateIfNeeded(int startIndex, int endIndex)
 			{
+				Changed?.Invoke(this, EventArgs.Empty);
 				owner.FixScrollbar();
 
 				for (int i = startIndex; i <= endIndex; i++)
@@ -538,6 +544,13 @@ namespace Polycode.NostalgicPlayer.Controls.Lists
 			moduleListInternal.SetSelected(index, select);
 		}
 
+
+
+		/// <summary>Replace the selected playlist rows in one update.</summary>
+		public void SetSelectedIndexes(IEnumerable<int> indexes)
+		{
+			moduleListInternal.SetSelectedIndexes(indexes);
+		}
 
 
 		/********************************************************************/

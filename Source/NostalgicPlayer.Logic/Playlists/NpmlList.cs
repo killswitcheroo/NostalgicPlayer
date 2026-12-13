@@ -1,4 +1,4 @@
-﻿/******************************************************************************/
+/******************************************************************************/
 /* This source, or parts thereof, may be used in any software as long the     */
 /* license of NostalgicPlayer is keep. See the LICENSE file for more          */
 /* information.                                                               */
@@ -6,6 +6,8 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
+using System.Text.Json;
 using System.Text;
 using Polycode.NostalgicPlayer.Kit.Helpers;
 
@@ -46,6 +48,8 @@ namespace Polycode.NostalgicPlayer.Logic.Playlists
 		/********************************************************************/
 		public void SaveList(string fileName, IEnumerable<PlaylistFileInfo> list)
 		{
+			PlaylistFileInfo[] entries = list.ToArray();
+
 			// Open the file
 			using (StreamWriter sw = new StreamWriter(fileName, false, Encoding.UTF8))
 			{
@@ -53,14 +57,14 @@ namespace Polycode.NostalgicPlayer.Logic.Playlists
 				sw.WriteLine("@*NpML*@");
 
 				// The version of the file
-				sw.WriteLine("1");
+				sw.WriteLine(entries.Any(item => item.FolderPath?.Length > 0) ? "2" : "1");
 
 				// Write all the items to the file
 				string oldPath = string.Empty;
 				PlaylistFileInfo.FileType oldType = (PlaylistFileInfo.FileType)(-1);
 				string line;
 
-				foreach (PlaylistFileInfo listInfo in list)
+				foreach (PlaylistFileInfo listInfo in entries)
 				{
 					switch (listInfo.Type)
 					{
@@ -159,6 +163,12 @@ namespace Polycode.NostalgicPlayer.Logic.Playlists
 					if (listInfo.DefaultSubSong.HasValue)
 						line += "?" + listInfo.DefaultSubSong.Value;
 
+					if (listInfo.FolderPath?.Length > 0)
+					{
+						sw.WriteLine("@*Folder*@");
+						sw.WriteLine(JsonSerializer.Serialize(listInfo.FolderPath));
+					}
+
 					// And write it
 					sw.WriteLine(line);
 				}
@@ -183,12 +193,13 @@ namespace Polycode.NostalgicPlayer.Logic.Playlists
 
 				// Get the version
 				string version = sr.ReadLine();
-				if (version != "1")
+				if (version != "1" && version != "2")
 					throw new InvalidDataException(string.Format(Resources.IDS_ERR_UNKNOWN_LIST_VERSION, version));
 
 				string path = null;
 				PlaylistFileInfo.FileType mode = PlaylistFileInfo.FileType.Plain;
 				bool listMode = false;
+				string[] folderPath = null;
 
 				while (!sr.EndOfStream)
 				{
@@ -239,6 +250,12 @@ namespace Polycode.NostalgicPlayer.Logic.Playlists
 								break;
 							}
 
+							case "@*Folder*@" when version == "2":
+							{
+								folderPath = JsonSerializer.Deserialize<string[]>(sr.ReadLine());
+								break;
+							}
+
 							case "@*Names*@":
 								break;
 
@@ -286,7 +303,12 @@ namespace Polycode.NostalgicPlayer.Logic.Playlists
 								}
 
 								if (fileInfo != null)
+								{
+									fileInfo.FolderPath = folderPath;
 									yield return fileInfo;
+								}
+
+								folderPath = null;
 
 								break;
 							}

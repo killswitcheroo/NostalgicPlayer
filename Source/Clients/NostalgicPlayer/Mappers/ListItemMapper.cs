@@ -1,4 +1,4 @@
-﻿/******************************************************************************/
+/******************************************************************************/
 /* This source, or parts thereof, may be used in any software as long the     */
 /* license of NostalgicPlayer is keep. See the LICENSE file for more          */
 /* information.                                                               */
@@ -42,7 +42,8 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Mappers
 				Source = listItem.ListItem.Source,
 				DisplayName = listItem.ListItem.DisplayName,
 				PlayTime = listItem.HaveTime ? listItem.Duration : null,
-				DefaultSubSong = listItem.DefaultSubSong
+				DefaultSubSong = listItem.DefaultSubSong,
+				FolderPath = listItem.FolderPath
 			};
 
 			if (listItem.ListItem is SingleFileModuleListItem)
@@ -113,6 +114,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Mappers
 				listItem.Duration = fileInfo.PlayTime.Value;
 
 			listItem.DefaultSubSong = fileInfo.DefaultSubSong;
+			listItem.FolderPath = fileInfo.FolderPath;
 
 			return listItem;
 		}

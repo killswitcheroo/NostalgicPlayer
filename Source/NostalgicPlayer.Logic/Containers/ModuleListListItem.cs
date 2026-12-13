@@ -1,4 +1,4 @@
-﻿/******************************************************************************/
+/******************************************************************************/
 /* This source, or parts thereof, may be used in any software as long the     */
 /* license of NostalgicPlayer is keep. See the LICENSE file for more          */
 /* information.                                                               */
@@ -92,6 +92,9 @@ namespace Polycode.NostalgicPlayer.Logic.Containers
 		{
 			get; set;
 		}
+
+		/// <summary>The imported root path followed by relative subfolder names.</summary>
+		public string[] FolderPath { get; set; }
 
 		#region IComparable implementation
 		/********************************************************************/

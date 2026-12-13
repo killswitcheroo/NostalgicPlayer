@@ -1,4 +1,4 @@
-﻿/******************************************************************************/
+/******************************************************************************/
 /* This source, or parts thereof, may be used in any software as long the     */
 /* license of NostalgicPlayer is keep. See the LICENSE file for more          */
 /* information.                                                               */
@@ -253,6 +253,16 @@ namespace Polycode.NostalgicPlayer.Controls.Lists
 				MakeItemVisible(index);
 		}
 
+
+
+		internal void SetSelectedIndexes(IEnumerable<int> indexes)
+		{
+			selectedItems.Clear();
+			foreach (int index in indexes)
+				selectedItems[index] = collection[index];
+
+			ItemSelectionChanged();
+		}
 
 
 		/********************************************************************/

@@ -231,6 +231,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 
 			// Initialize main window
 			SetupControls();
+			InitializePlaylistTabs(themeManager.CurrentTheme);
 
 			// Initialize helper classes
 			if ((new DateTime(optionSettings.LastCleanupTime).AddDays(7) < DateTime.Now))
@@ -1537,6 +1538,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 
 				// Remember the module list
 				RememberModuleList(rememberSelected, rememberPosition, rememberSong);
+				SavePlaylistTabs();
 
 				// Save or delete the database
 				SaveDatabase();
@@ -3224,6 +3226,13 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 		/********************************************************************/
 		private void RetrieveStartupFiles()
 		{
+			if (RestorePlaylistTabs())
+			{
+				RestoreRememberedPlaybackPosition();
+				StartupHandler(Environment.GetCommandLineArgs().Skip(1).ToArray());
+				return;
+			}
+
 			using (new SleepCursor())
 			{
 				bool loadList = false;
@@ -3242,15 +3251,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 						// Load the list
 						LoadModuleList(fileName);
 
-						// Get the remember information
-						RememberListSettings infoSettings = applicationContext.Container.GetInstance<RememberListSettings>();
-
-						// Load the module if anyone was selected
-						if (infoSettings.ListPosition != -1)
-						{
-							// Load module into memory
-							LoadAndPlayModule(infoSettings.ListPosition, infoSettings.SubSong, infoSettings.ModulePosition);
-						}
+						RestoreRememberedPlaybackPosition();
 					}
 				}
 
@@ -5176,15 +5177,22 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 		/// given
 		/// </summary>
 		/********************************************************************/
-		private void AddDirectoryToList(string directory, List<ModuleListListItem> list, string[] listExtensions, string[] archiveExtensions, bool checkForList)
+		private void AddDirectoryToList(string directory, List<ModuleListListItem> list, string[] listExtensions, string[] archiveExtensions, bool checkForList, string[] folderPath = null)
 		{
-			// First go through all the files
-			foreach (string fileName in Directory.EnumerateFiles(directory))
-				AddSingleFileToList(fileName, list, listExtensions, archiveExtensions, checkForList);
+			folderPath ??= [Path.TrimEndingDirectorySeparator(Path.GetFullPath(directory))];
+			var enumeration = new EnumerationOptions { IgnoreInaccessible = true, AttributesToSkip = FileAttributes.ReparsePoint };
 
-			// Now go through all the directories
-			foreach (string directoryName in Directory.EnumerateDirectories(directory))
-				AddDirectoryToList(directoryName, list, listExtensions, archiveExtensions, checkForList);
+			foreach (string fileName in Directory.EnumerateFiles(directory, "*", enumeration))
+			{
+				int first = list.Count;
+				AddSingleFileToList(fileName, list, listExtensions, archiveExtensions, checkForList);
+				for (int i = first; i < list.Count; i++)
+					list[i].FolderPath = folderPath;
+			}
+
+			foreach (string subdirectory in Directory.EnumerateDirectories(directory, "*", enumeration))
+				AddDirectoryToList(subdirectory, list, listExtensions, archiveExtensions, checkForList,
+					[..folderPath, Path.GetFileName(subdirectory)]);
 		}
 
 
@@ -5405,7 +5413,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 		private void OpenSearchPopup(string initialText)
 		{
 			// Position and size the popup to match the module list
-			searchPopupControl.Location = moduleList.Location;
+			searchPopupControl.Location = PointToClient(moduleList.PointToScreen(System.Drawing.Point.Empty));
 			searchPopupControl.Size = moduleList.Size;
 
 			// Show the popup and bring to front
