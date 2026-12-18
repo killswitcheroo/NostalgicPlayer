@@ -20,7 +20,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 		private ILoaderFactory waveExportLoaderFactory;
 		private CancellationTokenSource waveExportCancellation;
 
-		private bool SelectExportFormat(out int? bitrate, out bool jointStereo, out bool metadataFileName)
+		private bool SelectExportFormat(out int? bitrate, out bool jointStereo, out bool metadataFileName, out int loopSeconds, out int fadeSeconds)
 		{
 			using var dialog = new Form
 			{
@@ -37,10 +37,12 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 			var format = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
 			var rates = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
 			var mode = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
+			var loopLength = new NumericUpDown { Minimum = 1, Maximum = 1800, Value = WaveExportOutput.DefaultLoopSeconds, AccessibleName = "Loop length (seconds)" };
+			var fadeTime = new NumericUpDown { Minimum = 0, Maximum = 60, Value = WaveExportOutput.DefaultFadeSeconds, AccessibleName = "Fade time (seconds)" };
 			format.Items.AddRange(new object[] { "WAV", "MP3" });
 			rates.Items.AddRange(new object[] { 64, 80, 96, 112, 128, 160, 192, 224, 256, 320 });
 			mode.Items.AddRange(new object[] { "Stereo", "Joint Stereo" });
-			format.SelectedIndexChanged += (_, _) => rates.Enabled = mode.Enabled = format.SelectedIndex == 1;
+			format.SelectedIndexChanged += (_, _) => rates.Enabled = mode.Enabled = loopLength.Enabled = fadeTime.Enabled = format.SelectedIndex == 1;
 			format.SelectedIndex = 0;
 			rates.SelectedItem = 320;
 			mode.SelectedIndex = 1;
@@ -51,18 +53,24 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 			layout.Controls.Add(new Label { Text = "MP3 stereo mode", AutoSize = true }, 0, 2);
 			layout.Controls.Add(mode, 1, 2);
 			var useMetadata = new CheckBox { Text = "Use Artist - Song name for WAV filenames", AutoSize = true };
-			layout.Controls.Add(useMetadata, 0, 3);
+			layout.Controls.Add(new Label { Text = "Loop length (seconds)", AutoSize = true }, 0, 3);
+			layout.Controls.Add(loopLength, 1, 3);
+			layout.Controls.Add(new Label { Text = "Fade time (seconds)", AutoSize = true }, 0, 4);
+			layout.Controls.Add(fadeTime, 1, 4);
+			layout.Controls.Add(useMetadata, 0, 5);
 			layout.SetColumnSpan(useMetadata, 2);
 			var next = new Button { Text = "Next", DialogResult = DialogResult.OK };
 			var cancel = new Button { Text = "Cancel", DialogResult = DialogResult.Cancel };
-			layout.Controls.Add(cancel, 0, 4);
-			layout.Controls.Add(next, 1, 4);
+			layout.Controls.Add(cancel, 0, 6);
+			layout.Controls.Add(next, 1, 6);
 			dialog.AcceptButton = next;
 			dialog.CancelButton = cancel;
 			bool confirmed = dialog.ShowDialog(this) == DialogResult.OK;
 			bitrate = format.SelectedIndex == 1 ? (int)rates.SelectedItem : null;
 			jointStereo = mode.SelectedIndex == 1;
 			metadataFileName = useMetadata.Checked;
+			loopSeconds = (int)loopLength.Value;
+			fadeSeconds = (int)fadeTime.Value;
 			return confirmed;
 		}
 
@@ -91,7 +99,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 				return;
 			}
 
-			if (!SelectExportFormat(out int? bitrate, out bool jointStereo, out bool metadataFileName))
+			if (!SelectExportFormat(out int? bitrate, out bool jointStereo, out bool metadataFileName, out int loopSeconds, out int fadeSeconds))
 				return;
 
 			string formatName = bitrate.HasValue ? "MP3" : "WAV";
@@ -130,7 +138,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 							var saver = (ISampleSaverAgent)wave.Agent.CreateInstance(wave.TypeId);
 							string name = Path.GetFileNameWithoutExtension(item.DisplayName);
 							WaveExportOutput.Export(loader, item.Source, subSong, saver, directory,
-								name, bitrate, jointStereo, metadataFileName, cancellation.Token, archiveLookup);
+								name, bitrate, jointStereo, metadataFileName, cancellation.Token, archiveLookup, loopSeconds, fadeSeconds);
 							count++;
 						}
 						catch (OperationCanceledException) when (cancellation.IsCancellationRequested)

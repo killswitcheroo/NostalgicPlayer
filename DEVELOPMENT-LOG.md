@@ -117,3 +117,8 @@
 - Verified the packaged form using file-drop and click events. The dropped MOD queued without autoplay, then Play started the same item. Looping MOD, AHX and SID MP3s were 185 seconds. The MOD fade measured roughly −17 dB before the fade and −49 dB near its end. An explicit ProTracker stop ended the MP3 at about two seconds, and a WAV export from the looping MOD remained about two seconds.
 
 Published the verified Windows x64 package as TrackerAmp Preview 2. The root executable opened and closed during the release check.
+
+## MP3 export timing controls
+
+- Added editable loop length and fade time to the MP3 export dialog, with defaults of 180 and 5 seconds. A fade of zero disables fading. The timing settings apply to the current export batch.
+- Validated the Windows package and tested the dialog defaults and timing values. A looping MOD exported at nine seconds with a seven-second loop target and a two-second fade, and at seven seconds with the fade disabled. The two-second fade measured a drop from about −17 dB to −39 dB near its end.
