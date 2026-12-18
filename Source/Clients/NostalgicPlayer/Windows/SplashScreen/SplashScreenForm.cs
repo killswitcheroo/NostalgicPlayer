@@ -1,4 +1,4 @@
-﻿/******************************************************************************/
+/******************************************************************************/
 /* This source, or parts thereof, may be used in any software as long the     */
 /* license of NostalgicPlayer is keep. See the LICENSE file for more          */
 /* information.                                                               */
@@ -6,7 +6,6 @@
 using System;
 using System.Windows.Forms;
 using Polycode.NostalgicPlayer.Controls.Forms;
-using Polycode.NostalgicPlayer.Controls.Images;
 using Polycode.NostalgicPlayer.Controls.Theme.Interfaces;
 using Polycode.NostalgicPlayer.Controls.Theme.Standard;
 using Polycode.NostalgicPlayer.Kit.Utility.Interfaces;
@@ -33,18 +32,6 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SplashScreen
 		}
 
 
-
-		/********************************************************************/
-		/// <summary>
-		/// Initialize the form
-		///
-		/// Called from FormCreatorService
-		/// </summary>
-		/********************************************************************/
-		public void InitializeForm(INostalgicImageBank imageBank)
-		{
-			logoPictureBox.Image = imageBank.General.Logo;
-		}
 
 		#region Overrides
 		/********************************************************************/

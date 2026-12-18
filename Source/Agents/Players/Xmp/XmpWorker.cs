@@ -1,4 +1,4 @@
-﻿/******************************************************************************/
+/******************************************************************************/
 /* This source, or parts thereof, may be used in any software as long the     */
 /* license of NostalgicPlayer is keep. See the LICENSE file for more          */
 /* information.                                                               */
@@ -236,8 +236,6 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Xmp
 		/********************************************************************/
 		public override void Play()
 		{
-			bool endReached = false;
-
 			libXmp.Xmp_Get_Frame_Info(out Xmp_Frame_Info beforeInfo);
 
 			libXmp.Xmp_Play_Frame();
@@ -273,10 +271,7 @@ namespace Polycode.NostalgicPlayer.Agent.Player.Xmp
 			}
 
 			if (beforeInfo.Loop_Count != afterInfo.Loop_Count)
-				endReached = true;
-
-			if (endReached)
-				OnEndReached(afterInfo.Pos);
+				OnLoopReached(afterInfo.Pos);
 		}
 		#endregion
 

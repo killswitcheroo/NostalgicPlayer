@@ -93,3 +93,27 @@
 - A private Demozoo key file enables title searches during MP3 export. TrackerAmp checks artist credits locally against an embedded credit or parent-folder clue, accepts a unique music match, and keeps embedded credits on conflicts. Queries have a five-second timeout and failed or ambiguous lookups fall back to local metadata.
 - Album uses a labeled source credit when available, otherwise a unique Demozoo soundtrack appearance such as a game or demo, or an unambiguous competition. A Demozoo release year goes into the MP3 date tag. See Documentation/TrackerAmp-Demozoo.example.txt for credential setup.
 - Built the Release client with zero warnings and errors. A fixture-backed HTTP test checked game and competition album matching, rejection of duplicate and unrelated records, and service failure. An actual SID-to-MP3 export using fixture metadata passed artist, title, album and date checks with ffprobe. Live authenticated lookup awaits a user-supplied key.
+
+## 2026-12-14 · ZXAYEMUL playback
+
+- Added signature-based playback of ZXAYEMUL `.ay` and `.emul` files through the sample player. The decoder uses FFmpeg with libgme on PATH, renders the file's declared starting tune to seekable temporary stereo PCM, and uses the declared duration or a 150-second limit if the duration is absent. Subtune switching is unavailable.
+- Verified that TrackerAmp's loader accepts all five Kohina fixtures. The agent produced non-silent stereo audio and reproduced the same samples after seeking back to the start. Loading and independently decoding the five files took 8.45 seconds total on the test PC.
+
+## 2026-12-14 · Delete selected playlist tracks
+
+- Delete runs the existing Remove action when the playlist list has focus. It also removes a selected track in the folder tree. Delete on a folder leaves its entries in place. The shortcut keeps its existing Eject behavior outside the playlist.
+- Validated the Windows x64 package and started its root executable. Tested the keyboard route with single, multiple, and empty selections, as well as a track and a folder in the tree. Verified that the source files still existed after removal.
+
+## 2026-12-18 · Startup wordmark and Ron Klaren playback checks
+
+- Centered the exact lowercase `tramp.` wordmark in the splash window and gave loading progress its own row. Verified the initialized Windows form at its actual 338 × 170 client size and checked that progress updated without clipping or overlap.
+- Validated the local TrackerAmp-Tramp-Verified-Windows-x64.zip package. The packaged decoder exported non-silent RIFF WAV files from Battle Squadron - Intro And Title.rk and The Plague - Ingame.rk, extracted from the upstream Ron Klaren ZIP.
+- Both original CustomMade .cm files still report an unknown module format. They lack the Amiga hunk header and Ron Klaren sound-module marker expected by the native decoder. The verified .rk copies are stored alongside the originals for playback.
+
+## Playlist Play and looped MP3 exports
+
+- Play now starts the selected playlist track or the first track in the active playlist after a drop. Play resumes a paused current track. File → Open continues to use the file picker.
+- Short SID exports and loops reported by the native HivelyTracker, ModTracker and Xmp players render for 180 seconds before a five-second MP3 fade. The exporter continues from the player's loop position and limits the final read to the required frame count.
+- Verified the packaged form using file-drop and click events. The dropped MOD queued without autoplay, then Play started the same item. Looping MOD, AHX and SID MP3s were 185 seconds. The MOD fade measured roughly −17 dB before the fade and −49 dB near its end. An explicit ProTracker stop ended the MP3 at about two seconds, and a WAV export from the looping MOD remained about two seconds.
+
+Published the verified Windows x64 package as TrackerAmp Preview 2. The root executable opened and closed during the release check.

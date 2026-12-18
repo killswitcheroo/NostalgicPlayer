@@ -1242,9 +1242,24 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 						return true;
 					}
 
-					// Delete - Eject
+					// Delete - Remove playlist selection or eject outside the playlist
 					case Keys.Delete:
 					{
+						if (moduleList.ContainsFocus)
+						{
+							removeModuleButton.PerformClick();
+							return true;
+						}
+
+						if (playlistTree?.ContainsFocus == true)
+						{
+							if (!treeUpdatePending && playlistTree.SelectedNode?.Tag is PlaylistTreeTrack track &&
+								moduleList.SelectedIndexes.Count == 1 && moduleList.SelectedItem == track.Item)
+								removeModuleButton.PerformClick();
+
+							return true;
+						}
+
 						ejectButton.PerformClick();
 						return true;
 					}
@@ -2743,6 +2758,30 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 		/********************************************************************/
 		private void PlayButton_Click(object sender, EventArgs e)
 		{
+			if (moduleList.Items.Count == 0)
+			{
+				Menu_File_Open_Click(sender, e);
+				return;
+			}
+
+			ModuleListListItem item = moduleList.SelectedItem;
+			if (item == null)
+				item = playItem != null && moduleList.Items.IndexOf(playItem) >= 0 ? playItem : moduleList.Items[0];
+
+			if (item == playItem && moduleHandler.IsModuleLoaded)
+			{
+				if (pauseCheckButton.Checked)
+					pauseCheckButton.Checked = false;
+
+				return;
+			}
+
+			StopAndFreeModule();
+			LoadAndPlayModule(item);
+		}
+
+		private void Menu_File_Open_Click(object sender, EventArgs e)
+		{
 			if (ShowModuleFileDialog() == DialogResult.OK)
 			{
 				using (new SleepCursor())
@@ -3431,7 +3470,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 
 			NostalgicToolStripMenuItem menuItem = new NostalgicToolStripMenuItem(Resources.IDS_MENU_FILE_OPEN);
 			menuItem.ShortcutKeys = Keys.Alt | Keys.O;
-			menuItem.Click += PlayButton_Click;
+			menuItem.Click += Menu_File_Open_Click;
 			fileMenuItem.DropDownItems.Add(menuItem);
 
 			menuItem = new NostalgicToolStripMenuItem(Resources.IDS_MENU_FILE_OPEN_URL);

@@ -1,4 +1,4 @@
-﻿namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SplashScreen
+namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.SplashScreen
 {
 	partial class SplashScreenForm
 	{
@@ -28,45 +28,58 @@
 		/// </summary>
 		private void InitializeComponent()
 		{
-			logoPictureBox = new System.Windows.Forms.PictureBox();
+			layoutPanel = new System.Windows.Forms.TableLayoutPanel();
+			wordmarkLabel = new System.Windows.Forms.Label();
 			progressBar = new Polycode.NostalgicPlayer.Controls.Progress.NostalgicProgressBar();
-			((System.ComponentModel.ISupportInitialize)logoPictureBox).BeginInit();
+			layoutPanel.SuspendLayout();
 			SuspendLayout();
 			// 
-			// logoPictureBox
+			// wordmarkLabel
 			// 
-			logoPictureBox.Location = new System.Drawing.Point(0, 0);
-			logoPictureBox.Name = "logoPictureBox";
-			logoPictureBox.Size = new System.Drawing.Size(340, 130);
-			logoPictureBox.TabIndex = 0;
-			logoPictureBox.TabStop = false;
+			wordmarkLabel.Font = new System.Drawing.Font("Segoe UI", 32F, System.Drawing.FontStyle.Bold);
+			wordmarkLabel.Dock = System.Windows.Forms.DockStyle.Fill;
+			wordmarkLabel.Name = "wordmarkLabel";
+			wordmarkLabel.Margin = System.Windows.Forms.Padding.Empty;
+			wordmarkLabel.TabIndex = 0;
+			wordmarkLabel.Text = "tramp.";
+			wordmarkLabel.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
 			// 
 			// progressBar
 			// 
-			progressBar.Location = new System.Drawing.Point(8, 138);
+			progressBar.Dock = System.Windows.Forms.DockStyle.Fill;
 			progressBar.Name = "progressBar";
-			progressBar.Size = new System.Drawing.Size(324, 26);
+			progressBar.Margin = System.Windows.Forms.Padding.Empty;
 			progressBar.TabIndex = 1;
 			// 
 			// SplashScreenForm
 			// 
+			layoutPanel.ColumnCount = 1;
+			layoutPanel.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
+			layoutPanel.RowCount = 2;
+			layoutPanel.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
+			layoutPanel.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 26F));
+			layoutPanel.Dock = System.Windows.Forms.DockStyle.Fill;
+			layoutPanel.Padding = new System.Windows.Forms.Padding(8, 0, 8, 6);
+			layoutPanel.Controls.Add(wordmarkLabel, 0, 0);
+			layoutPanel.Controls.Add(progressBar, 0, 1);
+
 			BorderStyle = NostalgicPlayer.Controls.Types.BorderStyle.Thin;
 			ClientSize = new System.Drawing.Size(338, 170);
 			ControlBox = false;
-			Controls.Add(progressBar);
-			Controls.Add(logoPictureBox);
+			Controls.Add(layoutPanel);
 			MaximizeBox = false;
 			MinimizeBox = false;
 			Name = "SplashScreenForm";
 			ShowIcon = false;
 			StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-			((System.ComponentModel.ISupportInitialize)logoPictureBox).EndInit();
+			layoutPanel.ResumeLayout(false);
 			ResumeLayout(false);
 		}
 
 		#endregion
 
-		private System.Windows.Forms.PictureBox logoPictureBox;
+		private System.Windows.Forms.TableLayoutPanel layoutPanel;
+		private System.Windows.Forms.Label wordmarkLabel;
 		private NostalgicPlayer.Controls.Progress.NostalgicProgressBar progressBar;
 	}
 }

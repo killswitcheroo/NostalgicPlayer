@@ -1,4 +1,4 @@
-﻿/******************************************************************************/
+/******************************************************************************/
 /* This source, or parts thereof, may be used in any software as long the     */
 /* license of NostalgicPlayer is keep. See the LICENSE file for more          */
 /* information.                                                               */
@@ -28,6 +28,7 @@ namespace Polycode.NostalgicPlayer.Kit.Bases
 
 		private float[] positionTimes;
 		private float currentTotalTime;
+		private bool isLooping;
 
 		private int currentSubSong;
 		private DurationInfo currentDurationInfo;
@@ -68,6 +69,7 @@ namespace Polycode.NostalgicPlayer.Kit.Bases
 						break;
 
 					currentTotalTime = 0.0f;
+					isLooping = false;
 					float lastSnapshotTime = 0.0f;
 
 					startPosition = InitDuration(currentSubSong, startPosition);
@@ -111,7 +113,7 @@ namespace Polycode.NostalgicPlayer.Kit.Bases
 						TimeSpan totalTime = new TimeSpan((long)(currentTotalTime * TimeSpan.TicksPerMillisecond));
 
 						// Remember the song
-						result.Add(new DurationInfo(totalTime, positionInfoList.ToArray(), positionTimes.Select(x => new TimeSpan((long)(x * TimeSpan.TicksPerMillisecond))).ToArray()));
+						result.Add(new DurationInfo(totalTime, positionInfoList.ToArray(), positionTimes.Select(x => new TimeSpan((long)(x * TimeSpan.TicksPerMillisecond))).ToArray()) { IsLooping = isLooping });
 						currentSubSong++;
 					}
 					finally
@@ -376,9 +378,18 @@ namespace Polycode.NostalgicPlayer.Kit.Bases
 
 		/********************************************************************/
 		/// <summary>
-		/// Call this when your player has reached the end of the module
+		/// Call this when the player returns to a song position it has played before.
 		/// </summary>
 		/********************************************************************/
+		protected void OnLoopReached(int restartPosition)
+		{
+			isLooping = true;
+			OnEndReached(restartPosition);
+		}
+
+		/// <summary>
+		/// Call this when the song ends without a detected loop.
+		/// </summary>
 		protected void OnEndReached(int restartPosition)
 		{
 			if (currentDurationInfo != null)

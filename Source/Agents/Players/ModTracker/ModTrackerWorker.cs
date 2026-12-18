@@ -1,4 +1,4 @@
-﻿/******************************************************************************/
+/******************************************************************************/
 /* This source, or parts thereof, may be used in any software as long the     */
 /* license of NostalgicPlayer is keep. See the LICENSE file for more          */
 /* information.                                                               */
@@ -265,7 +265,10 @@ namespace Polycode.NostalgicPlayer.Agent.Player.ModTracker
 			// Have we reached the end of the module
 			if (endReached)
 			{
-				OnEndReached(playingInfo.SongPos);
+				if (restartSong)
+					OnEndReached(playingInfo.SongPos);
+				else
+					OnLoopReached(playingInfo.SongPos);
 				endReached = false;
 
 				if (restartSong)
