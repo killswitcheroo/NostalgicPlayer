@@ -3573,17 +3573,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 		/********************************************************************/
 		private void CreateSortContextMenu()
 		{
-			NostalgicToolStripMenuItem item = new NostalgicToolStripMenuItem(Resources.IDS_CONTEXTMENU_SORT_SORT_AZ, nameof(IMainImages.AZ));
-			item.Click += SortMenu_AZ;
-			sortContextMenu.Items.Add(item);
-
-			item = new NostalgicToolStripMenuItem(Resources.IDS_CONTEXTMENU_SORT_SORT_ZA, nameof(IMainImages.ZA));
-			item.Click += SortMenu_ZA;
-			sortContextMenu.Items.Add(item);
-
-			item = new NostalgicToolStripMenuItem(Resources.IDS_CONTEXTMENU_SORT_SHUFFLE, nameof(IMainImages.Shuffle));
-			item.Click += SortMenu_Shuffle;
-			sortContextMenu.Items.Add(item);
+			AddPlaylistSortOptions(sortContextMenu.Items);
 		}
 
 

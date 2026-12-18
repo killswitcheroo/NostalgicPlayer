@@ -22,11 +22,11 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Services
 		private const int Channels = 2;
 		private const int FramesPerBuffer = 4096;
 		private const int MaximumFrames = Frequency * 60 * 30;
-		private static readonly Guid SidPlayerAgentId = new("278F5859-79FF-49D5-A376-021EADA893E0");
+		internal static readonly Guid SidPlayerAgentId = new("278F5859-79FF-49D5-A376-021EADA893E0");
 		internal const int DefaultLoopSeconds = 180;
 		internal const int DefaultFadeSeconds = 5;
 
-		private sealed record ExportCredits(string Artist, string Title, string Album, string Year);
+		internal sealed record ExportCredits(string Artist, string Title, string Album, string Year);
 
 		private SoundStream stream;
 
@@ -97,7 +97,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Services
 			}
 		}
 
-		private static ExportCredits GetExportCredits(ModuleInfoStatic info, bool includeInstrumentCredits, bool includeAlbum)
+		internal static ExportCredits GetExportCredits(ModuleInfoStatic info, bool includeInstrumentCredits, bool includeAlbum)
 		{
 			string artist = info.Author?.Trim();
 			string title = info.Title?.Trim();
@@ -105,7 +105,8 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Services
 			if (includeInstrumentCredits && (includeAlbum || string.IsNullOrEmpty(artist) || string.IsNullOrEmpty(title)))
 			{
 				string[] credits = (info.Instruments?.Select(instrument => instrument.Name) ?? Enumerable.Empty<string>())
-					.Concat(info.Samples?.Select(sample => sample.Name) ?? Enumerable.Empty<string>()).ToArray();
+					.Concat(info.Samples?.Select(sample => sample.Name) ?? Enumerable.Empty<string>())
+					.Concat(info.Comment ?? []).ToArray();
 
 				if (string.IsNullOrEmpty(artist))
 					artist = FindCredit(credits, @"(?:artist|composer|author)\s*[:=]|(?:composed|written|music)\s+by\b\s*[:=]?");
@@ -165,7 +166,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Services
 			return string.IsNullOrWhiteSpace(name) ? "Module" : name;
 		}
 
-		private static string FindCredit(string[] credits, string labelPattern)
+		internal static string FindCredit(System.Collections.Generic.IEnumerable<string> credits, string labelPattern)
 		{
 			foreach (string credit in credits)
 			{

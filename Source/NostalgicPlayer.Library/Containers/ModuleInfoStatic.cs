@@ -1,4 +1,4 @@
-﻿/******************************************************************************/
+/******************************************************************************/
 /* This source, or parts thereof, may be used in any software as long the     */
 /* license of NostalgicPlayer is keep. See the LICENSE file for more          */
 /* information.                                                               */
@@ -82,11 +82,11 @@ namespace Polycode.NostalgicPlayer.Library.Containers
 		/// Constructor
 		/// </summary>
 		/********************************************************************/
-		internal ModuleInfoStatic(Loader loader, IModulePlayerAgent modulePlayerAgent) : this(loader, (IModuleInformation)modulePlayerAgent)
+		internal ModuleInfoStatic(Loader loader, IModulePlayerAgent modulePlayerAgent, bool includePlaybackInformation = true) : this(loader, (IModuleInformation)modulePlayerAgent)
 		{
 			Channels = modulePlayerAgent.ModuleChannelCount;
 			VirtualChannels = modulePlayerAgent.VirtualChannelCount;
-			MaxSongNumber = modulePlayerAgent.SubSongs.Number;
+			MaxSongNumber = includePlaybackInformation ? modulePlayerAgent.SubSongs.Number : 0;
 			CanChangePosition = (modulePlayerAgent is IDuration) && ((modulePlayerAgent.SupportFlags & ModulePlayerSupportFlag.SetPosition) != 0);
 			ConverterAgentInfo = loader.ConverterAgentInfo;
 

@@ -13,20 +13,16 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 	{
 		private void InitializeThemeMenuButtons(IThemeManager themeManager, ThemeSettings settings)
 		{
-			var light = CreateThemeMenuButton("Light mode");
-			var dark = CreateThemeMenuButton("Dark mode");
+			var toggle = CreateThemeMenuButton("Switch color mode");
 			menuBar.ShowItemToolTips = true;
-			menuBar.Items.Add(light);
-			menuBar.Items.Add(dark);
-			light.Click += (_, _) => SetThemeMode(false);
-			dark.Click += (_, _) => SetThemeMode(true);
+			menuBar.Items.Add(toggle);
+			toggle.Click += (_, _) => SetThemeMode(!IsDarkTheme(themeManager.CurrentTheme));
 
 			themeManager.AfterThemeChange += UpdateTheme;
 			Disposed += (_, _) =>
 			{
 				themeManager.AfterThemeChange -= UpdateTheme;
-				light.Image?.Dispose();
-				dark.Image?.Dispose();
+				toggle.Image?.Dispose();
 			};
 			UpdateTheme(this, EventArgs.Empty);
 
@@ -51,9 +47,22 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 				listButtonsBox.Width += difference;
 				listInfoBox.SetBounds(listInfoBox.Left + difference, listInfoBox.Top, listInfoBox.Width - difference, listInfoBox.Height);
 				Color color = theme.MenuStripColors.NormalMenuBarItemTextColor;
-				ReplaceImage(light, CreateModeGlyph(color, false));
-				ReplaceImage(dark, CreateModeGlyph(color, true));
+				bool switchToDark = !IsDarkTheme(theme);
+				string label = switchToDark ? "Switch to dark mode" : "Switch to light mode";
+				toggle.Text = label;
+				toggle.AccessibleName = label;
+				toggle.ToolTipText = label;
+				ReplaceImage(toggle, CreateModeGlyph(color, switchToDark));
 			}
+		}
+
+		private static bool IsDarkTheme(ITheme theme)
+		{
+			if (theme.Id == RetroThemes.GetVariant(theme.Id, true))
+				return true;
+
+			return theme.Id != RetroThemes.GetVariant(theme.Id, false) &&
+				theme.ModuleListColors.BackgroundColor.GetBrightness() < 0.5f;
 		}
 
 		private static NostalgicToolStripMenuItem CreateThemeMenuButton(string label)

@@ -1,4 +1,4 @@
-﻿/******************************************************************************/
+/******************************************************************************/
 /* This source, or parts thereof, may be used in any software as long the     */
 /* license of NostalgicPlayer is keep. See the LICENSE file for more          */
 /* information.                                                               */
@@ -100,6 +100,19 @@ namespace Polycode.NostalgicPlayer.Library.Loaders
 			CleanupLoadState();
 
 			return result;
+		}
+
+		/// <summary>
+		/// Read metadata from a loaded module without starting playback.
+		/// </summary>
+		public ModuleInfoStatic GetLoadedModuleInformation()
+		{
+			return playerAgent switch
+			{
+				IModulePlayerAgent module => new ModuleInfoStatic(this, module, includePlaybackInformation: false),
+				ISamplePlayerAgent sample => new ModuleInfoStatic(this, sample),
+				_ => null
+			};
 		}
 
 		#region LoaderBase overrides

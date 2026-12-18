@@ -58,7 +58,9 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 			var save = new NostalgicToolStripMenuItem("&Save…");
 			open.Click += (_, _) => OpenPlaylistTab();
 			save.Click += DiskMenu_SaveList;
-			playlistsMenu.DropDownItems.AddRange([open, save]);
+			var sort = new NostalgicToolStripMenuItem("&Sort");
+			AddPlaylistSortOptions(sort.DropDownItems);
+			playlistsMenu.DropDownItems.AddRange([open, save, sort]);
 			menuBar.Items.Insert(1, playlistsMenu);
 
 			var container = new Panel

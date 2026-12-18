@@ -1,4 +1,4 @@
-﻿/******************************************************************************/
+/******************************************************************************/
 /* This source, or parts thereof, may be used in any software as long the     */
 /* license of NostalgicPlayer is keep. See the LICENSE file for more          */
 /* information.                                                               */
@@ -23,6 +23,27 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Containers.Settings
 		public OptionSettings(ISettingsService settingsService)
 		{
 			settings = settingsService.Settings;
+		}
+
+
+
+		/// <summary>
+		/// The last minimum playback duration used for a looping MP3 export.
+		/// </summary>
+		internal int Mp3LoopSeconds
+		{
+			get => settings.GetIntEntry("Mp3Export", "LoopSeconds", WaveExportOutput.DefaultLoopSeconds);
+			set => settings.SetIntEntry("Mp3Export", "LoopSeconds", value);
+		}
+
+
+		/// <summary>
+		/// The last fade duration used for a looping MP3 export.
+		/// </summary>
+		internal int Mp3FadeSeconds
+		{
+			get => settings.GetIntEntry("Mp3Export", "FadeSeconds", WaveExportOutput.DefaultFadeSeconds);
+			set => settings.SetIntEntry("Mp3Export", "FadeSeconds", value);
 		}
 
 

@@ -37,8 +37,8 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 			var format = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
 			var rates = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
 			var mode = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
-			var loopLength = new NumericUpDown { Minimum = 1, Maximum = 1800, Value = WaveExportOutput.DefaultLoopSeconds, AccessibleName = "Loop length (seconds)" };
-			var fadeTime = new NumericUpDown { Minimum = 0, Maximum = 60, Value = WaveExportOutput.DefaultFadeSeconds, AccessibleName = "Fade time (seconds)" };
+			var loopLength = new NumericUpDown { Minimum = 1, Maximum = 1800, Value = Math.Clamp(optionSettings.Mp3LoopSeconds, 1, 1800), AccessibleName = "Loop length (seconds)" };
+			var fadeTime = new NumericUpDown { Minimum = 0, Maximum = 60, Value = Math.Clamp(optionSettings.Mp3FadeSeconds, 0, 60), AccessibleName = "Fade time (seconds)" };
 			format.Items.AddRange(new object[] { "WAV", "MP3" });
 			rates.Items.AddRange(new object[] { 64, 80, 96, 112, 128, 160, 192, 224, 256, 320 });
 			mode.Items.AddRange(new object[] { "Stereo", "Joint Stereo" });
@@ -110,6 +110,12 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Windows.MainWindow
 			};
 			if (dialog.ShowDialog(this) != DialogResult.OK)
 				return;
+
+			if (bitrate.HasValue)
+			{
+				optionSettings.Mp3LoopSeconds = loopSeconds;
+				optionSettings.Mp3FadeSeconds = fadeSeconds;
+			}
 
 			var inputs = items.Select(item => (item.ListItem, SubSong: item.DefaultSubSong ?? -1)).ToArray();
 			string directory = dialog.SelectedPath;

@@ -127,3 +127,10 @@ Published the verified Windows x64 package as TrackerAmp Preview 2. The root exe
 
 - Looping MP3s fade after the later of the selected loop length and the reported track duration, subject to the 30-minute render limit before the fade. Defaults are 180 seconds before a five-second fade. Finite tracks use their normal ending.
 - Tested the exact Windows package and dialog. The short loop exported at 185 seconds and the 192-second loop at 197 seconds. The long loop retained its level through 191.8 seconds and faded afterward. A finite ProTracker track exported at 2.02 seconds. The packaged executable opened and closed normally.
+
+## Playlist metadata sorting, theme toggle, and remembered MP3 timing
+
+- Playlists → Sort and the playlist sort button offer artist, album, platform, format, alphabetical order, and shuffle. Metadata comes from local files and recognized formats. Missing sort keys go last. Playlists → Save writes the active tab in its displayed list order.
+- The menu bar has one color-mode button. Its sun or moon represents the mode it will switch to, and existing theme settings preserve the choice.
+- The MP3 dialog restores the last timing settings used to start an export. Fresh settings default to 180 seconds and a five-second fade. Restart verification restored a custom loop length and a zero-second fade.
+- Verified metadata sorting with MOD, AHX, and SID fixtures, checked the saved NPML order, and tested the theme toggle in both directions.
