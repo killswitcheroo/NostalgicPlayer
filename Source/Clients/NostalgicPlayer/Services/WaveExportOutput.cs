@@ -64,19 +64,22 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Services
 						DurationInfo durationInfo = player.PlayingModuleInformation.DurationInfo;
 						TimeSpan duration = durationInfo?.TotalTime ?? TimeSpan.Zero;
 						bool isSid = loader.PlayerAgentInfo.AgentId == SidPlayerAgentId;
-						bool extendLoop = bitrate.HasValue && (isSid || durationInfo?.IsLooping == true) &&
-							duration < TimeSpan.FromSeconds(loopSeconds);
-
+						bool extendLoop = bitrate.HasValue && (isSid || durationInfo?.IsLooping == true);
+						int fadeStartSeconds = loopSeconds;
 						int? frameLimit = null;
 						if (extendLoop)
-							frameLimit = (loopSeconds + fadeSeconds) * Frequency;
+						{
+							// Keep at least one full pass before fading longer loops.
+							fadeStartSeconds = Math.Max(loopSeconds, (int)Math.Min(duration.TotalSeconds, MaximumFrames / Frequency));
+							frameLimit = (fadeStartSeconds + fadeSeconds) * Frequency;
+						}
 						else if (isSid)
 						{
 							double seconds = duration > TimeSpan.Zero ? duration.TotalSeconds : DefaultLoopSeconds;
 							frameLimit = (int)Math.Clamp(Math.Ceiling(seconds * Frequency), 1, MaximumFrames);
 						}
 
-						output.WriteWave(saver, directory, name, credits, bitrate, jointStereo, frameLimit, extendLoop, loopSeconds, fadeSeconds, cancellationToken);
+						output.WriteWave(saver, directory, name, credits, bitrate, jointStereo, frameLimit, extendLoop, fadeStartSeconds, fadeSeconds, cancellationToken);
 					}
 					finally
 					{
@@ -175,7 +178,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Services
 			return string.Empty;
 		}
 
-		private void WriteWave(ISampleSaverAgent saver, string directory, string name, ExportCredits credits, int? bitrate, bool jointStereo, int? frameLimit, bool extendLoop, int loopSeconds, int fadeSeconds, CancellationToken cancellationToken)
+		private void WriteWave(ISampleSaverAgent saver, string directory, string name, ExportCredits credits, int? bitrate, bool jointStereo, int? frameLimit, bool extendLoop, int fadeStartSeconds, int fadeSeconds, CancellationToken cancellationToken)
 		{
 			string temporaryFile = Path.Combine(directory, $".{Guid.NewGuid():N}.wav.tmp");
 			string encodedFile = temporaryFile + ".mp3";
@@ -234,7 +237,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Services
 
 				cancellationToken.ThrowIfCancellationRequested();
 				if (bitrate.HasValue)
-					EncodeMp3(temporaryFile, encodedFile, bitrate.Value, jointStereo, credits, loopSeconds, extendLoop ? fadeSeconds : 0, cancellationToken);
+					EncodeMp3(temporaryFile, encodedFile, bitrate.Value, jointStereo, credits, fadeStartSeconds, extendLoop ? fadeSeconds : 0, cancellationToken);
 
 				string extension = bitrate.HasValue ? "mp3" : "wav";
 				string completedFile = bitrate.HasValue ? encodedFile : temporaryFile;
@@ -261,7 +264,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Services
 			}
 		}
 
-		private static void EncodeMp3(string input, string output, int bitrate, bool jointStereo, ExportCredits credits, int loopSeconds, int fadeSeconds, CancellationToken cancellationToken)
+		private static void EncodeMp3(string input, string output, int bitrate, bool jointStereo, ExportCredits credits, int fadeStartSeconds, int fadeSeconds, CancellationToken cancellationToken)
 		{
 			var start = new ProcessStartInfo
 			{
@@ -286,7 +289,7 @@ namespace Polycode.NostalgicPlayer.Client.GuiPlayer.Services
 			if (fadeSeconds > 0)
 			{
 				start.ArgumentList.Add("-af");
-				start.ArgumentList.Add(FormattableString.Invariant($"afade=t=out:st={loopSeconds}:d={fadeSeconds}"));
+				start.ArgumentList.Add(FormattableString.Invariant($"afade=t=out:st={fadeStartSeconds}:d={fadeSeconds}"));
 			}
 
 			start.ArgumentList.Add(output);

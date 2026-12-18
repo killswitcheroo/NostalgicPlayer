@@ -122,3 +122,8 @@ Published the verified Windows x64 package as TrackerAmp Preview 2. The root exe
 
 - Added editable loop length and fade time to the MP3 export dialog, with defaults of 180 and 5 seconds. A fade of zero disables fading. The timing settings apply to the current export batch.
 - Validated the Windows package and tested the dialog defaults and timing values. A looping MOD exported at nine seconds with a seven-second loop target and a two-second fade, and at seven seconds with the fade disabled. The two-second fade measured a drop from about −17 dB to −39 dB near its end.
+
+## TrackerAmp Preview 3 · MP3 loop length and fade time
+
+- Looping MP3s fade after the later of the selected loop length and the reported track duration, subject to the 30-minute render limit before the fade. Defaults are 180 seconds before a five-second fade. Finite tracks use their normal ending.
+- Tested the exact Windows package and dialog. The short loop exported at 185 seconds and the 192-second loop at 197 seconds. The long loop retained its level through 191.8 seconds and faded afterward. A finite ProTracker track exported at 2.02 seconds. The packaged executable opened and closed normally.
